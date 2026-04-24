@@ -6,15 +6,15 @@ const td = {padding:"4px 6px",borderBottom:"1px solid #f0f0f0",verticalAlign:"to
 const AM = "AM 20-40 min easy";
 
 const legend = [
+  ["Recovery","#EBF4FD","#1B3A5C"],
   ["Easy / AE","#BAD8F2","#0D2B4A"],
   ["Mid-week run","#6AABD6","#061A2E"],
   ["Long run","#2171A8","#EBF4FD"],
   ["Hill reps","#8CC9A0","#0D3520"],
-  ["Fartlek","#FAEEDA","#633806"],
+  ["Fartlek","#6BBF82","#0D3520"],
   ["Tempo","#3E8E5C","#D8F0E0"],
   ["Speed maint.","#D8F0E0","#1A5230"],
   ["Intervals","#1F6B40","#D0EDDA"],
-  ["Recovery","#EBF4FD","#1B3A5C"],
   ["Race","#222222","#ffffff"],
   ["Strength","#FDDEDE","#8B1A1A"],
   ["Yoga","#7B5EA7","#EDE8FB"],
@@ -41,9 +41,9 @@ const phase1blocks = [
   ]},
   { title:"Block 3 - Push toward target mileage", rows:[
     {wk:9,days:[{pm:"AE 7.5 mi"},{pm:"Hills 8x300 form/mod 8.0mi"},{pm:"Mid-week 8.75 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 30 min 6.75mi"},{pm:"Speed maint. 7.5mi"},{pm:"Long 11.5 mi"}], total:"53 mi"},
-    {wk:10,days:[{pm:"AE 8.5 mi"},{pm:"2x(5x200) 3k 9.0mi"},{pm:"Mid-week 9.25 mi"},{pm:"Rec 3 mi"},{pm:"Speed maint. 6.5mi"},{pm:"Race 5k"},{pm:"Long 12.0 mi"}], total:"55 mi"},
+    {wk:10,days:[{pm:"AE 8.5 mi"},{pm:"2x(5x200) 3k 9.0mi"},{pm:"Mid-week 9.25 mi"},{pm:"Rec 3 mi"},{pm:"Speed maint. 6.5mi"},{pm:"Race 5k",url:"https://first-image.org/fifr/",name:"First Image Fun Run"},{pm:"Long 12.0 mi"}], total:"55 mi"},
     {wk:11,days:[{pm:"AE 8.5 mi"},{pm:"Hills 8x300 form/mod 8.5mi"},{pm:"Mid-week 9.5 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 30 min 6.75mi"},{pm:"Speed maint. 8.5mi"},{pm:"Long 12.25 mi"}], total:"57 mi"},
-    {wk:"12 cutback",cut:true,days:[{pm:"AE 5.0 mi"},{pm:"2x(4x200) 3k 6.25mi"},{pm:"Mid-week 6.75 mi"},{pm:"Rec 3 mi"},{pm:"Speed maint. 5.5mi"},{pm:"Race 1mi"},{pm:"Long 9.0 mi"}], total:"41 mi"},
+    {wk:"12 cutback",cut:true,days:[{pm:"AE 5.0 mi"},{pm:"2x(4x200) 3k 6.25mi"},{pm:"Mid-week 6.75 mi"},{pm:"Rec 3 mi"},{pm:"Speed maint. 5.5mi"},{pm:"Race 1mi",url:"https://runsignup.com/rosecitymile",name:"Rose City Mile"},{pm:"Long 9.0 mi"}], total:"41 mi"},
   ]},
   { title:"Block 4 - Peak at 60 mpw, push to 65", rows:[
     {wk:13,days:[{pm:"AE 9.0 mi"},{pm:"Hills 8x300 form/mod 9.0mi"},{pm:"Mid-week 10.0 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 30 min 6.75mi"},{pm:"Speed maint. 9.25mi"},{pm:"Long 13.0 mi"}], total:"60 mi"},
@@ -57,7 +57,7 @@ const phase2ablocks = [
     {wk:1, days:[{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"}], total:"0 mi"},
   ]},
   { title:"Week 2 - Every other day", rows:[
-    {wk:2, days:[{pm:"AE 20 min"},{pm:"OFF"},{pm:"AE 20 min"},{pm:"OFF"},{pm:"AE 20 min"},{pm:"OFF"},{pm:"AE 20 min"}], total:"9 mi"},
+    {wk:2, days:[{pm:"AE 20 min"},{pm:"OFF"},{pm:"AE 20 min"},{pm:"OFF"},{pm:"AE 20 min"},{pm:"Race 5k",noExtras:true,url:"https://www.bowermantc.com/bowerman-5k",name:"Bowerman 5k"},{pm:"AE 20 min"}], total:"~13 mi"},
   ]},
   { title:"Week 3 - Resume daily easy running", rows:[
     {wk:3, days:[{pm:"AE 30 min"},{pm:"AE 30 min"},{pm:"AE 30 min"},{pm:"AE 30 min"},{pm:"AE 30 min"},{pm:"AE 30 min"},{pm:"AE 40 min"}], total:"25.75 mi"},
@@ -145,9 +145,9 @@ const workoutDefs = {
   ]},
   "RR Prec 3":   {rounds:[
 
-    {round:"Band Circuit — warm-up · resistance band",exercises:["Banded Arm Circles x10","Pull-Aparts x20"]},
-    {round:"Band Circuit — 3 rounds (~15-20 min)",exercises:["Long Arm Band Squat x10 each side","Banded Hip Twist x10 each side","Bear Walk x30 steps","Band Arm Flies x10 each side","Thread the Needle Plank x20 each side"]},
-    {round:"Band Circuit — cool-down",exercises:["Banded Arm Circles x10","Pull-Aparts x20"]},
+    {round:"Band Circuit — warm-up · resistance band",exercises:["Banded Arm Circles x20","Pull-Aparts x20"]},
+    {round:"Band Circuit — 2 rounds (~15-20 min)",exercises:["Long Arm Band Squat x10 each side","Banded Hip Twist x20 each side","Bear Walk x30 steps","Band Drive Thru x10 each side","Thread the Needle Plank x20 each side"]},
+    {round:"Band Circuit — cool-down",exercises:["Banded Arm Circles x20","Pull-Aparts x20"]},
   ]},
   "RR Prec 4":   {rounds:[
 
@@ -281,7 +281,7 @@ const workoutTypeRegistry = [
   { match: k => /^Long /.test(k),                  category:"Long run",      bg:"#2171A8", fg:"#EBF4FD" },
   { match: k => /^Tempo /.test(k),                 category:"Tempo",         bg:"#3E8E5C", fg:"#D8F0E0" },
   { match: k => /^Hills? /.test(k),                category:"Hill reps",     bg:"#8CC9A0", fg:"#0D3520" },
-  { match: k => /^Fartlek/.test(k),                category:"Fartlek",       bg:"#FAEEDA", fg:"#633806" },
+  { match: k => /^Fartlek/.test(k),                category:"Fartlek",       bg:"#6BBF82", fg:"#0D3520" },
   { match: k => /^Speed maint\./.test(k),          category:"Speed maint.",  bg:"#D8F0E0", fg:"#1A5230" },
   { match: k => /^\d+x\(/.test(k)||/^3x\(/.test(k), category:"Intervals",   bg:"#1F6B40", fg:"#D0EDDA" },
   { match: k => /^Race /.test(k),                  category:"Race",          bg:"#222222", fg:"#ffffff" },
@@ -355,6 +355,7 @@ const catMinPerMile = (cat, b4) => {
 
 const getSpecEstimate = (cat, spec, minPerMile) => {
   if (!spec || !minPerMile) return null;
+  if (cat === "Race") return null;
   const nonRunning = ["Yoga","Recovery Tools","Strength"];
   const miMatch = spec.match(/^([\d.]+)\s*mi$/);
   if (miMatch) {
@@ -397,14 +398,14 @@ const parseWuCd = (t) => {
   return (wu || cd || wuTime || cdTime) ? {wu, cd, wuTime, cdTime} : null;
 };
 
-const Pill = ({t, opt, cellId, activeId, onClickCell, b4=83}) => {
+const Pill = ({t, opt, cellId, activeId, onClickCell, url, name, b4=83}) => {
   if (!t) return null;
   const [bg0,fg] = getColor(t);
   const isActive = activeId===cellId;
   const [cat,spec] = pillLabel(t);
   const optStripe = opt ? `repeating-linear-gradient(45deg,${bg0},${bg0} 3px,${fg}33 3px,${fg}33 7px)` : bg0;
   const wucd = parseWuCd(t);
-  const handleClick = onClickCell ? (e)=>{e.stopPropagation();onClickCell(t,cellId,e);} : undefined;
+  const handleClick = onClickCell ? (e)=>{e.stopPropagation();onClickCell(t,cellId,e,url,name);} : undefined;
   const mpm = catMinPerMile(cat, b4);
   const aeMinPerMile = catMinPerMile("Easy / AE", b4);
 
@@ -422,7 +423,7 @@ const Pill = ({t, opt, cellId, activeId, onClickCell, b4=83}) => {
           <span style={{background:"#fff",color:isHexDark(bg0)?bg0:fg,padding:"2px 5px",fontWeight:600,fontSize:9,display:"flex",alignItems:"center",gap:3,borderLeft:`1px solid ${fg}33`,borderBottom:`1px solid ${fg}22`}}>{wucd.wuTime ?? `~${Math.round(wuMi*aeMinPerMile)} min`} {wuMi && <span style={{fontWeight:400,opacity:0.5}}>({wuMi} mi)</span>}</span>
         </>}
         <span style={{background:optStripe,color:fg,padding:"2px 5px",opacity:1,display:"flex",alignItems:"center"}}>{cat}</span>
-        <span style={{background:"#fff",color:isHexDark(bg0)?bg0:fg,padding:"2px 5px",fontWeight:600,display:"flex",alignItems:"center",gap:3,lineHeight:1.4,borderLeft:`1px solid ${fg}33`}}>{spec}{getSpecEstimate(cat,spec,mpm)&&<span style={{fontWeight:400,opacity:0.5}}>({getSpecEstimate(cat,spec,mpm)})</span>}</span>
+        <span style={{background:"#fff",color:isHexDark(bg0)?bg0:fg,padding:"2px 5px",fontWeight:600,display:"flex",alignItems:"center",gap:3,lineHeight:1.4,borderLeft:`1px solid ${fg}33`}}>{spec}{name&&<span style={{fontWeight:400,opacity:0.65}}>· {name}</span>}{getSpecEstimate(cat,spec,mpm)&&<span style={{fontWeight:400,opacity:0.5}}>({getSpecEstimate(cat,spec,mpm)})</span>}</span>
         {(wucd.cd || wucd.cdTime) && <>
           <span style={{background:bg0,color:fg,padding:"2px 5px",opacity:0.6,fontSize:9,display:"flex",alignItems:"center",borderTop:`1px solid ${fg}22`}}>CD</span>
           <span style={{background:"#fff",color:isHexDark(bg0)?bg0:fg,padding:"2px 5px",fontWeight:600,fontSize:9,display:"flex",alignItems:"center",gap:3,borderLeft:`1px solid ${fg}33`,borderTop:`1px solid ${fg}22`}}>{wucd.cdTime ?? `~${Math.round(cdMi*aeMinPerMile)} min`} {cdMi && <span style={{fontWeight:400,opacity:0.5}}>({cdMi} mi)</span>}</span>
@@ -438,12 +439,12 @@ const Pill = ({t, opt, cellId, activeId, onClickCell, b4=83}) => {
         outline:isActive?`2px solid ${fg}`:"none",
         border:`1px solid ${isHexDark(bg0)?bg0:fg}55`,overflow:"hidden",pointerEvents:"auto"}}>
       <span style={{background:optStripe,color:fg,padding:"2px 5px",opacity:0.85,pointerEvents:"none",display:"flex",alignItems:"center"}}>{cat}</span>
-      {spec && <span style={{background:"#fff",color:isHexDark(bg0)?bg0:fg,padding:"2px 5px",fontWeight:600,pointerEvents:"none",display:"flex",alignItems:"center",gap:3,borderLeft:`1px solid ${isHexDark(bg0)?bg0:fg}33`}}>{spec}{getSpecEstimate(cat,spec,mpm)&&<span style={{fontWeight:400,opacity:0.5}}>({getSpecEstimate(cat,spec,mpm)})</span>}</span>}
+      {spec && <span style={{background:"#fff",color:isHexDark(bg0)?bg0:fg,padding:"2px 5px",fontWeight:600,pointerEvents:"none",display:"flex",alignItems:"center",gap:3,borderLeft:`1px solid ${isHexDark(bg0)?bg0:fg}33`}}>{spec}{name&&<span style={{fontWeight:400,opacity:0.65}}>· {name}</span>}{getSpecEstimate(cat,spec,mpm)&&<span style={{fontWeight:400,opacity:0.5}}>({getSpecEstimate(cat,spec,mpm)})</span>}</span>}
     </span>
   );
 };
 
-const CheckRow = ({cKey, pill, opt, label, checked, onToggle, activeId, onClickCell, b4=83}) => {
+const CheckRow = ({cKey, pill, opt, label, checked, onToggle, activeId, onClickCell, url, name, b4=83}) => {
   const done = checked[cKey];
   const isSpecial = (typeof label==="string"&&label.startsWith("Prehab"))||label==="Yoga"||label==="Recovery Tools"||label==="FAKH S1"||label==="FAKH S2"||label==="FAKH S3"||label==="MWF S"||(typeof label==="string"&&label.startsWith("RR"));
   return (
@@ -451,7 +452,7 @@ const CheckRow = ({cKey, pill, opt, label, checked, onToggle, activeId, onClickC
       <span onClick={()=>onToggle(cKey)} style={{cursor:"pointer",fontSize:12,color:done?"#1D9E75":"#ccc",flexShrink:0,userSelect:"none"}}>{done?"✓":"○"}</span>
       <div style={{opacity:done?0.4:1,textDecoration:done?"line-through":"none"}}>
         {pill
-          ? <Pill t={pill} opt={opt} cellId={cKey} activeId={activeId} onClickCell={onClickCell} b4={b4}/>
+          ? <Pill t={pill} opt={opt} cellId={cKey} activeId={activeId} onClickCell={onClickCell} url={url} name={name} b4={b4}/>
           : isSpecial
             ? <Pill t={label} cellId={cKey} activeId={activeId} onClickCell={onClickCell} b4={b4}/>
             : <span style={{fontSize:10,color:done?"#1D9E75":"#aaa"}}>{label}</span>
@@ -474,10 +475,10 @@ const precisionFriByWeek = [
   "RR Prec 5","RR Prec 7","RR Prec 2","RR Prec 4",
 ];
 const perfByWeek = [
-  "RR Perf 8","RR Perf 9","RR Perf 10","RR Perf 11","RR Perf 16",
-  "RR Perf 8","RR Perf 9","RR Perf 10","RR Perf 11","RR Perf 16",
-  "RR Perf 8","RR Perf 9","RR Perf 10","RR Perf 11","RR Perf 16",
-  "RR Perf 8",
+  "RR Perf 8","RR Perf 9","RR Perf 10","RR Perf 11","RR Perf 8",
+  "RR Perf 9","RR Perf 10","RR Perf 11","RR Perf 8","RR Perf 9",
+  "RR Perf 10","RR Perf 11","RR Perf 8","RR Perf 9","RR Perf 10",
+  "RR Perf 11",
 ];
 const getStrengthLabel = (globalWeekIndex, dayIndex) => {
   const wi = globalWeekIndex % 16;
@@ -488,6 +489,22 @@ const getStrengthLabel = (globalWeekIndex, dayIndex) => {
   if (dayIndex === 3) return "FAKH S2";
   if (dayIndex === 5) return "FAKH S3";
   return null;
+};
+
+const getWeekKeys = (b, r, ri, blockOffset) => {
+  const keys = [];
+  r.days.forEach((d, di) => {
+    const stLabel = getStrengthLabel(blockOffset + ri, di);
+    if (d.am) keys.push(`${b.title}-${ri}-${di}-am`);
+    if (d.pm !== "OFF" && !d.noExtras && stLabel) keys.push(`${b.title}-${ri}-${di}-st`);
+    if (d.pm !== "OFF" && !d.noExtras) keys.push(`${b.title}-${ri}-${di}-pp`);
+    if (d.pm !== "OFF" && !d.noExtras) keys.push(`${b.title}-${ri}-${di}-pr`);
+    keys.push(`${b.title}-${ri}-${di}-pm`);
+    if (d.pm !== "OFF" && !d.noExtras) keys.push(`${b.title}-${ri}-${di}-sc`);
+    if (d.pm !== "OFF" && !d.noExtras) keys.push(`${b.title}-${ri}-${di}-sy`);
+    if (d.pm !== "OFF" && !d.noExtras) keys.push(`${b.title}-${ri}-${di}-ph`);
+  });
+  return keys;
 };
 
 const WEEK1_START = new Date(2026, 2, 23);
@@ -521,7 +538,7 @@ const DayMileage = ({mi, runningTotal, goal, pct}) => {
     <div
       onMouseEnter={()=>setHovered(true)}
       onMouseLeave={()=>setHovered(false)}
-      style={{textAlign:"right",marginTop:5,cursor:"default",userSelect:"none"}}>
+      style={{position:"absolute",bottom:4,right:6,cursor:"default",userSelect:"none"}}>
       {hovered && pct !== null
         ? <div style={{fontSize:10,color:"#7F77DD",fontWeight:700,lineHeight:1.3}}>{pct}% of week</div>
         : <div style={{fontSize:10,color:"#999",fontWeight:700,lineHeight:1.3}}>{mi} mi</div>
@@ -588,7 +605,7 @@ const getDayMiles = (pm, am, b4=83) => {
   return Math.round((extract(pm) + extract(am)) * 4) / 4;
 };
 
-const WeekTable = ({blocks, activeId, onClickCell, checked, onToggle, weekOffset=0, b4=83}) => {
+const WeekTable = ({blocks, activeId, onClickCell, checked, onToggle, onBulkToggle, weekOffset=0, b4=83}) => {
   const [collapsed, setCollapsed] = useState(() => {
     const todayWeek = Math.floor((today - WEEK1_START) / (7 * 86400000));
     let wi = weekOffset;
@@ -629,11 +646,17 @@ const WeekTable = ({blocks, activeId, onClickCell, checked, onToggle, weekOffset
                   const weekStart = getWeekStart(blockOffset + ri);
                   const todayCol = getTodayColIndex(weekStart);
                   const dateRange = formatDateRange(weekStart);
+                  const weekKeys = getWeekKeys(b, r, ri, blockOffset);
+                  const weekAllChecked = weekKeys.length > 0 && weekKeys.every(k => checked[k]);
                   return (
                     <tr key={ri} style={{background:r.cut?"#fafafa":"transparent"}}>
                       <td style={{...td,whiteSpace:"nowrap",color:r.cut?"#aaa":"inherit",fontWeight:500}}>
                         <div>{r.wk}</div>
                         <div style={{fontSize:9,color:"#bbb",fontWeight:400,marginTop:1}}>{dateRange}</div>
+                        <div style={{marginTop:5,display:"flex",alignItems:"center",gap:4}}>
+                          <input type="checkbox" checked={weekAllChecked} onChange={() => onBulkToggle(weekKeys, !weekAllChecked)} style={{cursor:"pointer",accentColor:"#7F77DD",width:12,height:12}} title="Complete whole week"/>
+                          <span style={{fontSize:9,color:"#bbb"}}>all</span>
+                        </div>
                       </td>
                       {r.days.map((d,di)=>{
                         const stLabel = getStrengthLabel(blockOffset + ri, di);
@@ -641,21 +664,37 @@ const WeekTable = ({blocks, activeId, onClickCell, checked, onToggle, weekOffset
                         const cellDate = new Date(weekStart);
                         cellDate.setDate(cellDate.getDate() + di);
                         const isPast = cellDate < today;
+                        const dayKeys = [];
+                        if (d.am) dayKeys.push(`${b.title}-${ri}-${di}-am`);
+                        if (d.pm !== "OFF" && !d.noExtras && stLabel) dayKeys.push(`${b.title}-${ri}-${di}-st`);
+                        if (d.pm !== "OFF" && !d.noExtras) dayKeys.push(`${b.title}-${ri}-${di}-pp`,`${b.title}-${ri}-${di}-pr`);
+                        dayKeys.push(`${b.title}-${ri}-${di}-pm`);
+                        if (d.pm !== "OFF" && !d.noExtras) dayKeys.push(`${b.title}-${ri}-${di}-sc`,`${b.title}-${ri}-${di}-sy`,`${b.title}-${ri}-${di}-ph`);
+                        const dayAllChecked = dayKeys.length > 0 && dayKeys.every(k => checked[k]);
                         return (
-                          <td key={di} style={{...td,
+                          <td key={di} style={{...td,position:"relative",
                             background:isToday?"#f0f7ff":isPast?"#fafafa":undefined,
                             borderTop:isToday?"2px solid #7F77DD":undefined,
                             borderBottom:isToday?"2px solid #7F77DD":"1px solid #f0f0f0",
                             opacity:isPast?0.8:1}}>
-                            <div style={{fontSize:9,fontWeight:isToday?600:400,color:isToday?"#7F77DD":"#ccc",marginBottom:3,textAlign:"right"}}>{`${cellDate.getMonth()+1}/${cellDate.getDate()}`}{isToday?" · today":""}</div>
+                            {dayAllChecked && d.pm !== "OFF" && (
+                              <div style={{position:"absolute",inset:0,pointerEvents:"none",overflow:"hidden"}}>
+                                <div style={{position:"absolute",top:"50%",left:0,width:"100%",height:2,background:"#1D9E7540",transform:"rotate(45deg)",transformOrigin:"center"}}/>
+                                <div style={{position:"absolute",top:"50%",left:0,width:"100%",height:2,background:"#1D9E7540",transform:"rotate(-45deg)",transformOrigin:"center"}}/>
+                              </div>
+                            )}
+                            <div style={{fontSize:9,fontWeight:isToday?600:400,color:isToday?"#7F77DD":"#ccc",marginBottom:3,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                              <input type="checkbox" checked={dayAllChecked} onChange={()=>onBulkToggle(dayKeys,!dayAllChecked)} style={{cursor:"pointer",accentColor:"#7F77DD",width:10,height:10,flexShrink:0}} title="Complete whole day"/>
+                              <span>{`${cellDate.getMonth()+1}/${cellDate.getDate()}`}{isToday?" · today":""}</span>
+                            </div>
                             {d.am && <CheckRow cKey={`${b.title}-${ri}-${di}-am`} pill={d.am} opt checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
-                            {d.pm !== "OFF" && stLabel && <CheckRow cKey={`${b.title}-${ri}-${di}-st`} label={stLabel} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
-                            {d.pm !== "OFF" && <CheckRow cKey={`${b.title}-${ri}-${di}-pp`} pill={((blockOffset+ri)*7+di)%2===0?"Push ups":"Pull ups"} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
-                            {d.pm !== "OFF" && <CheckRow cKey={`${b.title}-${ri}-${di}-pr`} pill={((blockOffset+ri)*7+di)%2===0?"Prehab BL":"Prehab TL"} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
-                            <CheckRow cKey={`${b.title}-${ri}-${di}-pm`} pill={d.pm} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>
-                            {d.pm !== "OFF" && <CheckRow cKey={`${b.title}-${ri}-${di}-sc`} pill="Strength Core" checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
-                            {d.pm !== "OFF" && <CheckRow cKey={`${b.title}-${ri}-${di}-sy`} label="Yoga" checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
-                            {d.pm !== "OFF" && <CheckRow cKey={`${b.title}-${ri}-${di}-ph`} label="Recovery Tools" checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
+                            {d.pm !== "OFF" && !d.noExtras && stLabel && <CheckRow cKey={`${b.title}-${ri}-${di}-st`} label={stLabel} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
+                            {d.pm !== "OFF" && !d.noExtras && <CheckRow cKey={`${b.title}-${ri}-${di}-pp`} pill={((blockOffset+ri)*7+di)%2===0?"Push ups":"Pull ups"} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
+                            {d.pm !== "OFF" && !d.noExtras && <CheckRow cKey={`${b.title}-${ri}-${di}-pr`} pill={((blockOffset+ri)*7+di)%2===0?"Prehab BL":"Prehab TL"} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
+                            <CheckRow cKey={`${b.title}-${ri}-${di}-pm`} pill={d.pm} url={d.url} name={d.name} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>
+                            {d.pm !== "OFF" && !d.noExtras && <CheckRow cKey={`${b.title}-${ri}-${di}-sc`} pill="Strength Core" checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
+                            {d.pm !== "OFF" && !d.noExtras && <CheckRow cKey={`${b.title}-${ri}-${di}-sy`} label="Yoga" checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
+                            {d.pm !== "OFF" && !d.noExtras && <CheckRow cKey={`${b.title}-${ri}-${di}-ph`} label="Recovery Tools" checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
                             {(() => {
                               const mi = getDayMiles(d.pm, d.am, b4);
                               if (mi <= 0) return null;
@@ -669,7 +708,7 @@ const WeekTable = ({blocks, activeId, onClickCell, checked, onToggle, weekOffset
                           </td>
                         );
                       })}
-                      <td style={{...td,fontWeight:600,whiteSpace:"nowrap"}}>{r.total}</td>
+                      <td style={{...td,fontWeight:700,whiteSpace:"nowrap",textAlign:"center",verticalAlign:"middle",fontSize:15,opacity:weekAllChecked?0.35:1,textDecoration:weekAllChecked?"line-through":"none",color:weekAllChecked?"#1D9E75":undefined}}>{r.total}</td>
                     </tr>
                   );
                 })}
@@ -724,24 +763,109 @@ const modules = [
   {group:"shared",label:"Recovery Tools",bg:"#E6F1FB",color:"#185FA5",def:["10 min total — 1-2 minutes per muscle group. Quality over quantity.","Foam roller: slow passes over quads, hamstrings, calves, glutes, and IT band. Pause on tender spots.","Massage gun: target sore or tight areas at a moderate speed. Avoid bony areas and tendons."]},
 ];
 
+const raceDistances = [
+  {label:"100m",          m:100},
+  {label:"200m",          m:200},
+  {label:"400m",          m:400},
+  {label:"800m",          m:800},
+  {label:"1000m",         m:1000},
+  {label:"1500m",         m:1500},
+  {label:"1600m",         m:1600},
+  {label:"1 mile",        m:1609.344},
+  {label:"2000m",         m:2000},
+  {label:"3000m",         m:3000},
+  {label:"2 miles",       m:3218.688},
+  {label:"5000m",         m:5000},
+  {label:"10000m",        m:10000},
+  {label:"Half marathon", m:21097.5},
+  {label:"Marathon",      m:42195},
+];
+
+const splitDistances = [
+  {label:"100m",          m:100},
+  {label:"200m",          m:200},
+  {label:"300m",          m:300},
+  {label:"400m",          m:400},
+  {label:"600m",          m:600},
+  {label:"800m",          m:800},
+  {label:"1000m",         m:1000},
+  {label:"1200m",         m:1200},
+  {label:"1500m",         m:1500},
+  {label:"1600m",         m:1600},
+  {label:"1 mile",        m:1609.344},
+  {label:"2000m",         m:2000},
+  {label:"3000m",         m:3000},
+  {label:"2 miles",       m:3218.688},
+  {label:"5000m",         m:5000},
+  {label:"10000m",        m:10000},
+  {label:"Half marathon", m:21097.5},
+  {label:"Marathon",      m:42195},
+];
+
+const fmtTime = (sec) => {
+  if (!isFinite(sec) || sec <= 0) return "—";
+  if (sec >= 3600) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = Math.round(sec % 60);
+    return `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  }
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  const dec = sec < 600 ? 1 : 0;
+  if (m === 0) return s.toFixed(1) + "s";
+  return `${m}:${(s < 10 ? "0" : "") + s.toFixed(dec)}`;
+};
+
+const saveData = ({ checked, baselineMile }) => {
+  try { localStorage.setItem("training-checked", JSON.stringify(checked)); } catch {}
+  try { localStorage.setItem("training-baseline-mile", baselineMile); } catch {}
+  fetch('/api/data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ checked, baselineMile }) }).catch(() => {});
+};
+
 export default function App() {
   const [active, setActive] = useState("overview");
   const [popup, setPopup] = useState(null);
   const [checked, setChecked] = useState({});
   const [openModules, setOpenModules] = useState({});
   const [baselineMile, setBaselineMile] = useState(() => localStorage.getItem("training-baseline-mile") || "5:30");
+  const [pcHrs, setPcHrs] = useState("0");
+  const [pcMin, setPcMin] = useState("3");
+  const [pcSec, setPcSec] = useState("45");
+  const [pcDist, setPcDist] = useState("1500m");
   const containerRef = useRef(null);
+  const loaded = useRef(false);
 
   useEffect(() => {
-    (async () => {
-      try {
-        const raw = localStorage.getItem("training-checked");
-        if (raw) setChecked(JSON.parse(raw));
-      } catch (e) {}
-    })();
+    fetch('/api/data')
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => {
+        if (data.baselineMile) setBaselineMile(data.baselineMile);
+        if (data.checked && Object.keys(data.checked).length > 0) {
+          setChecked(data.checked);
+        } else {
+          // first run with server — migrate from localStorage
+          try {
+            const raw = localStorage.getItem("training-checked");
+            if (raw) {
+              const local = JSON.parse(raw);
+              setChecked(local);
+              saveData({ checked: local, baselineMile: data.baselineMile || localStorage.getItem("training-baseline-mile") || "5:30" });
+            }
+          } catch {}
+        }
+      })
+      .catch(() => {
+        // server not running — fall back to localStorage
+        try { const raw = localStorage.getItem("training-checked"); if (raw) setChecked(JSON.parse(raw)); } catch {}
+      })
+      .finally(() => { loaded.current = true; });
   }, []);
 
-  useEffect(() => { localStorage.setItem("training-baseline-mile", baselineMile); }, [baselineMile]);
+  useEffect(() => {
+    if (!loaded.current) return;
+    saveData({ checked, baselineMile });
+  }, [baselineMile]);
 
   const b4 = (() => {
     const [m="5",s="30"] = baselineMile.split(":");
@@ -781,12 +905,21 @@ export default function App() {
   const toggleCheck = (key) => {
     setChecked(prev => {
       const next = {...prev, [key]: !prev[key]};
-      localStorage.setItem("training-checked", JSON.stringify(next));
+      saveData({ checked: next, baselineMile });
       return next;
     });
   };
 
-  const handleCellClick = (t,cellId,e) => {
+  const toggleWeekCheck = (keys, value) => {
+    setChecked(prev => {
+      const next = {...prev};
+      keys.forEach(k => { next[k] = value; });
+      saveData({ checked: next, baselineMile });
+      return next;
+    });
+  };
+
+  const handleCellClick = (t,cellId,e,url,name) => {
     if (popup?.cellId===cellId){setPopup(null);return;}
     const def = getLiveDef(t);
     if (!def) return;
@@ -794,7 +927,7 @@ export default function App() {
     const cRect = containerRef.current.getBoundingClientRect();
     const left = Math.min(Math.max(0, rect.left-cRect.left), cRect.width-290);
     const top = rect.bottom-cRect.top+containerRef.current.scrollTop+4;
-    setPopup({...def,title:t,cellId,left,top});
+    setPopup({...def,title:t,cellId,left,top,url,name});
   };
 
   const phaseOrder = overviewPhases.filter(p=>!p.soon).map(p=>p.id);
@@ -875,10 +1008,11 @@ export default function App() {
         <div onClick={e=>e.stopPropagation()} style={{position:"absolute",top:popup.top,left:popup.left,
           background:popup.bg,border:`1.5px solid ${popup.color}`,borderRadius:10,
           padding:"10px 14px",zIndex:1000,width:270,boxShadow:"0 4px 20px rgba(0,0,0,0.15)"}}>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:popup.name?2:6}}>
             <span style={{fontWeight:600,fontSize:12,color:popup.color}}>{popup.title}</span>
             <span onClick={()=>setPopup(null)} style={{cursor:"pointer",fontSize:16,color:popup.color,lineHeight:1,fontWeight:600,marginLeft:8}}>×</span>
           </div>
+          {popup.name && <div style={{fontSize:11,color:popup.color,opacity:0.75,marginBottom:6}}>{popup.name}</div>}
           {popup.rounds ? (
             <ul style={{margin:0,paddingLeft:14,fontSize:11,color:popup.color,lineHeight:1.8,listStyleType:"disc"}}>
               {popup.rounds.map(({round,exercises},i)=>(
@@ -894,6 +1028,12 @@ export default function App() {
             <ul style={{margin:0,paddingLeft:14,fontSize:11,color:popup.color,lineHeight:1.8,listStyleType:"disc"}}>
               {popup.def.map((s,i)=><li key={i}>{s}</li>)}
             </ul>
+          )}
+          {popup.url && (
+            <a href={popup.url} target="_blank" rel="noopener noreferrer"
+              style={{display:"inline-block",marginTop:8,fontSize:11,color:popup.color,fontWeight:600,textDecoration:"underline",opacity:0.8}}>
+              Race info →
+            </a>
           )}
         </div>
       )}
@@ -916,6 +1056,15 @@ export default function App() {
 
           <div style={{fontWeight:600,fontSize:13,marginBottom:12}}>Phases</div>
           <div style={{display:"grid",gridTemplateColumns:"repeat(12,1fr)",gap:2,marginBottom:16}}>
+            {[
+              {label:"Winter",months:2,color:"#E8F0FF",tc:"#1A2E70"},
+              {label:"Spring",months:3,color:"#E8F5E4",tc:"#2D6A1A"},
+              {label:"Summer",months:3,color:"#FFF8E0",tc:"#7A5000"},
+              {label:"Fall",  months:3,color:"#FFF0E0",tc:"#7A3000"},
+              {label:"Winter",months:1,color:"#E8F0FF",tc:"#1A2E70"},
+            ].map((s,i)=>(
+              <div key={i} style={{gridColumn:`span ${s.months}`,background:s.color,borderRadius:3,padding:"2px 4px",textAlign:"center",fontSize:8,fontWeight:600,color:s.tc}}>{s.label}</div>
+            ))}
             {["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map(m=>(
               <div key={m} style={{textAlign:"center",fontSize:9,color:"#aaa",fontWeight:500,padding:"2px 0"}}>{m}</div>
             ))}
@@ -956,6 +1105,39 @@ export default function App() {
                 <div style={{fontSize:9,fontWeight:700,whiteSpace:"nowrap"}}>{p.label}</div>
                 {p.sub && <div style={{fontSize:8,fontWeight:400,opacity:0.8,whiteSpace:"nowrap"}}>{p.sub}</div>}
               </div>
+            ))}
+            {Array.from({length:12},(_,i)=>{
+              const dayRaces=[{month:4,day:30,label:"5k"},{month:5,day:13,label:"1mi"},{month:6,day:25,label:"5k"}].filter(r=>r.month===i);
+              const isCurrentMonth=today.getFullYear()===2026&&today.getMonth()===i;
+              const daysInMonth=new Date(2026,i+1,0).getDate();
+              return (
+                <div key={`rm-${i}`} style={{position:"relative",height:22}}>
+                  {isCurrentMonth&&(()=>{
+                    const pct=(today.getDate()/daysInMonth*100).toFixed(1);
+                    return <div style={{position:"absolute",left:`${pct}%`,top:0,transform:"translateX(-50%)",display:"flex",flexDirection:"column",alignItems:"center",gap:1}}>
+                      <div style={{width:1,height:12,background:"#7F77DD"}}/>
+                      <div style={{fontSize:7,color:"#7F77DD",whiteSpace:"nowrap",fontWeight:600}}>today</div>
+                    </div>;
+                  })()}
+                  {dayRaces.map((r,j)=>{
+                    const pct=(r.day/daysInMonth*100).toFixed(1);
+                    return (
+                      <div key={j} style={{position:"absolute",left:`${pct}%`,top:0,transform:"translateX(-50%)",display:"flex",flexDirection:"column",alignItems:"center",gap:1}}>
+                        <div style={{width:1,height:12,background:"#999"}}/>
+                        <div style={{fontSize:7,color:"#999",whiteSpace:"nowrap",fontWeight:600,letterSpacing:"0.02em"}}>{r.label}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+            {[
+              {label:"Winter",months:2,color:"#E8F0FF",tc:"#1A2E70"},
+              {label:"Spring",months:3,color:"#E8F5E4",tc:"#2D6A1A"},
+              {label:"Summer",months:2,color:"#FFF8E0",tc:"#7A5000"},
+              {label:"",      months:5,color:"transparent",tc:"transparent"},
+            ].map((s,i)=>(
+              <div key={i} style={{gridColumn:`span ${s.months}`,background:s.color,borderRadius:3,padding:"2px 4px",textAlign:"center",fontSize:8,fontWeight:600,color:s.tc}}>{s.label}</div>
             ))}
             {["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map(m=>(
               <div key={m+"m27"} style={{textAlign:"center",fontSize:9,color:"#aaa",padding:"2px 0"}}>{m}</div>
@@ -1005,11 +1187,51 @@ export default function App() {
             ))}
           </div>
 
-          <div style={{marginTop:16}}>
+          <div style={{marginTop:16,display:"flex",gap:8,flexWrap:"wrap"}}>
+            <span onClick={()=>setActive("principles")} className="nav-link" style={{fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"5px 12px",fontWeight:600,cursor:"pointer",display:"inline-block"}}>Training Principles →</span>
             <span onClick={()=>setActive("reference")} className="nav-link" style={{fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"5px 12px",fontWeight:600,cursor:"pointer",display:"inline-block"}}>Training definitions →</span>
+            <span onClick={()=>setActive("pace-calc")} className="nav-link" style={{fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"5px 12px",fontWeight:600,cursor:"pointer",display:"inline-block"}}>Pace Calculator →</span>
           </div>
 
         </>);})()}
+
+        {active==="principles" && (<>
+          <div onClick={goBack} className="nav-link" style={{cursor:"pointer",display:"inline-flex",alignItems:"center",fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"4px 10px",fontWeight:600,marginBottom:14}}>← Back to overview</div>
+          <div style={{fontWeight:700,fontSize:17,marginBottom:4}}>Joe Rubio's Training Principles</div>
+          <div style={{fontSize:12,color:"#aaa",marginBottom:20}}>For the competitive 1500m runner</div>
+          {[
+            ["The 1500m is primarily an aerobic event", "76% aerobic / 22% anaerobic / 2% phosphate. Training breakdown: 45% aerobic conditioning, 20% anaerobic conditioning (tempo), 20% aerobic capacity, 10% anaerobic capacity, 5% phosphates."],
+            ["Build aerobic base first", "Spend 6–8 months before outdoor season developing VO2max through 5k/XC-style training. Fast spring speed work doesn't work without this foundation."],
+            ["Maintain leg speed year-round", "Short, relaxed speed sessions (5–60 sec) throughout fall and winter. Relaxed speed only — \"barf-o-rama\" sessions do more harm than good."],
+            ["Follow the program — don't self-select", "Athletes gravitate toward what they're good at and avoid what's uncomfortable. Do the scheduled workout at the scheduled pace, not a more comfortable substitute."],
+            ["Progression", "Increase workload by doing more, doing it faster, or doing it with less recovery — never all three at once. Allow 3–4 weeks to adapt before raising the stimulus again."],
+            ["Pre-set workload volumes", "Determine total volume at each pace before the season starts. Enthusiasm on a good day is not a reason to exceed the plan. Adjust annually, not weekly."],
+            ["Rest intervals by pace", "Recovery = a multiple of the time run: 400 pace = 8×, 800 = 4×, 1500 = 2×, 3k = 1×, 5k = 0.75×, 10k = 0.5×, tempo = 0.25×."],
+            ["Set workout paces from race results", "Use the Horwill rule (4–6 sec/400m per step up the ladder) from a recent race result. Train optimally, race maximally. If workout paces exceed race paces, you're overreaching."],
+            ["Don't race the workouts — race the races", "Complete workouts at the correct prescribed pace. Running a workout faster than prescribed doesn't make you fitter; it leaves your fitness at the track instead of in the race."],
+            ["Multi-paced / over-under training", "Every week includes one workout faster than primary race pace, one at race pace, one slower. No energy system is ever fully neglected."],
+            ["Race consistently", "Race a 5k–half marathon at least monthly in summer/fall. On track, race every 2–3 weeks. Need 3–4 early-season races before key meets. Set a specific goal for every race — plan your race, race your plan."],
+            ["Recovery days and cutback weeks", "Take 1–2 full recovery days per week. Schedule a cutback week every 4th week, reducing volume 15–20%. The goal is to exit the week feeling fresher than you entered it. Rest is not a four-letter word."],
+            ["Make hard days hard", "Polarize easy and hard days completely. AM runs, longer warm-ups, strides, and weights all belong on hard days. Trying to make every day moderate is less effective than alternating truly easy days with genuinely hard ones."],
+            ["AM runs before hard sessions", "A 20–40 min easy run 4–6 hours before a hard afternoon session elevates human growth hormone and makes the PM workout feel measurably easier. This is why elite milers run before big meets."],
+            ["Never raise mileage and intensity simultaneously", "Mileage and workout intensity are two separate stresses. Increase mileage first (summer/fall), then raise intensity once the body has adapted. Doing both at once is how athletes get injured and blame the mileage."],
+            ["One primary effort per week", "Schedule one genuinely hard workout per week. All other sessions are maintenance. The primary session is the one that should make you slightly nervous — everything else supports it."],
+            ["The 10-days-out rule", "A hard workout pays off approximately 10 days after it's completed. Schedule your most race-specific sessions 10 days before key meets, then coast in with lighter miles."],
+            ["Short intervals on soft surfaces in fall/winter", "Run 200s, 300s, and 400s on dirt, grass, or woodchip in fall and winter — not the track. Builds lower leg strength and keeps the athlete hungry for the rubber oval."],
+            ["Multi-year commitment", "Significant improvements don't come in year 1 or 2. Treat post-collegiate running like a 4-year program. Patience, consistency, and progressive annual increases in workload are the mechanism."],
+            ["Stay healthy above all", "Injuries must be treated immediately and aggressively. More than one cold/flu per season signals something is wrong with recovery or diet. You cannot improve what you cannot train."],
+            ["Warm up properly", "The warm-up is one of the most underutilized parts of training. Standard routine: 25–30 min easy-moderate followed by 6 strides at race-specific paces (2 @ 3k, 2 @ 1500, 2 @ 800). This volume is necessary preparation for the intensive pre-comp warm-up — athletes who skip it won't be able to handle it when it counts."],
+            ["Weekly mileage is a byproduct, not a goal", "Build the schedule around training components and the mileage takes care of itself. Minimum for a competitive miler on this program: 65–70 mi/week (females), 75–80 mi/week (males), increasing 5–10% annually."],
+          ].map(([title, body], i) => (
+            <div key={i} style={{display:"flex",gap:14,marginBottom:16,padding:"14px 16px",background:"#fafafa",border:"1px solid #eee",borderRadius:8}}>
+              <div style={{fontWeight:700,fontSize:16,color:"#C4BFEE",flexShrink:0,width:24,textAlign:"right",lineHeight:1.4}}>{i+1}</div>
+              <div>
+                <div style={{fontWeight:600,fontSize:13,marginBottom:4,color:"#222"}}>{title}</div>
+                <div style={{fontSize:12,color:"#555",lineHeight:1.7}}>{body}</div>
+              </div>
+            </div>
+          ))}
+        </>)}
 
         {active==="reference" && (<>
           <div onClick={goBack} className="nav-link" style={{cursor:"pointer",display:"inline-flex",alignItems:"center",fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"4px 10px",fontWeight:600,marginBottom:14}}>← Back to overview</div>
@@ -1148,12 +1370,12 @@ export default function App() {
 
         {active==="p0" && (<>
           <PhaseHeader title="Phase 0 — Spring transition" subtitle="March – June 2026 · 16 weeks · Build to 65-75+ mi/week · 5:30 mile baseline" onBack={goBack}/>
-          <WeekTable blocks={phase1blocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} weekOffset={0} b4={b4}/>
+          <WeekTable blocks={phase1blocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} onBulkToggle={toggleWeekCheck} weekOffset={0} b4={b4}/>
         </>)}
 
         {active==="p1a" && (<>
           <PhaseHeader title="Phase 1a — Active recovery" subtitle="July 2026 · 4 weeks · Mandatory reset before XC build" onBack={goBack}/>
-          <WeekTable blocks={phase2ablocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} weekOffset={16} b4={b4}/>
+          <WeekTable blocks={phase2ablocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} onBulkToggle={toggleWeekCheck} weekOffset={16} b4={b4}/>
           <div style={{fontWeight:600,fontSize:14,marginBottom:12,marginTop:8}}>Notes</div>
           <div style={{fontSize:11,color:"#555",lineHeight:1.8,paddingLeft:4}}>
             <div style={{marginBottom:8}}><strong>Week 1:</strong> Completely off. No running. Rest, recover mentally, and tend to any niggles aggressively.</div>
@@ -1165,8 +1387,80 @@ export default function App() {
 
         {active==="p1b" && (<>
           <PhaseHeader title="Phase 1b — XC aerobic endurance" subtitle="August – October 2026 · 8 weeks · Build to 75 mi/week" onBack={goBack}/>
-          <WeekTable blocks={phase1bblocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} weekOffset={20} b4={b4}/>
+          <WeekTable blocks={phase1bblocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} onBulkToggle={toggleWeekCheck} weekOffset={20} b4={b4}/>
         </>)}
+
+        {active==="pace-calc" && (() => {
+          const totalSec = (parseInt(pcHrs)||0)*3600 + (parseInt(pcMin)||0)*60 + (parseFloat(pcSec)||0);
+          const raceDist = raceDistances.find(d => d.label === pcDist);
+          const raceM = raceDist?.m || 0;
+          const valid = totalSec > 0 && raceM > 0;
+          const per400 = valid ? totalSec / raceM * 400 : 0;
+          const perKm  = valid ? totalSec / raceM * 1000 : 0;
+          const perMile = valid ? totalSec / raceM * 1609.344 : 0;
+          const visibleSplits = splitDistances.filter(s => s.m <= raceM + 0.01);
+          const inputStyle = {width:46,padding:"5px 6px",border:"1px solid #ddd",borderRadius:6,fontSize:13,textAlign:"center",outline:"none"};
+          return (<>
+            <div onClick={goBack} className="nav-link" style={{cursor:"pointer",display:"inline-flex",alignItems:"center",fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"4px 10px",fontWeight:600,marginBottom:14}}>← Overview</div>
+            <div style={{fontWeight:600,fontSize:16,marginBottom:16}}>Pace Calculator</div>
+
+            <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap",marginBottom:20,background:"#fafafa",border:"1px solid #eee",borderRadius:8,padding:"12px 16px"}}>
+              <input type="number" min="0" max="23" value={pcHrs} onChange={e=>setPcHrs(e.target.value)} style={inputStyle} placeholder="0"/>
+              <span style={{color:"#aaa",fontSize:12}}>h</span>
+              <input type="number" min="0" max="59" value={pcMin} onChange={e=>setPcMin(e.target.value)} style={inputStyle} placeholder="00"/>
+              <span style={{color:"#aaa",fontSize:12}}>min</span>
+              <input type="number" min="0" max="59.99" step="0.01" value={pcSec} onChange={e=>setPcSec(e.target.value)} style={{...inputStyle,width:58}} placeholder="00"/>
+              <span style={{color:"#aaa",fontSize:12}}>sec</span>
+              <span style={{color:"#ccc",fontSize:12,margin:"0 2px"}}>for</span>
+              <select value={pcDist} onChange={e=>setPcDist(e.target.value)}
+                style={{padding:"5px 8px",border:"1px solid #ddd",borderRadius:6,fontSize:13,background:"#fff",outline:"none"}}>
+                {raceDistances.map(d=><option key={d.label} value={d.label}>{d.label}</option>)}
+              </select>
+            </div>
+
+            {valid && (
+              <div style={{display:"flex",gap:0,flexWrap:"wrap",marginBottom:20,border:"1px solid #C4BFEE",borderRadius:8,overflow:"hidden"}}>
+                {[["PER 400m", per400],["PER KM", perKm],["PER MILE", perMile]].map(([label, sec], i) => (
+                  <div key={label} style={{flex:1,minWidth:90,padding:"10px 14px",background: i%2===0?"#F0EFFE":"#E8E4FC",borderRight: i<2?"1px solid #C4BFEE":"none"}}>
+                    <div style={{fontSize:10,color:"#7F77DD",fontWeight:600,marginBottom:3,letterSpacing:"0.05em"}}>{label}</div>
+                    <div style={{fontSize:17,fontWeight:700,color:"#3D2D9E",fontVariantNumeric:"tabular-nums"}}>{fmtTime(sec)}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {valid ? (
+              <div style={{overflowX:"auto"}}>
+                <table style={{borderCollapse:"collapse",fontSize:12,width:"100%",maxWidth:300}}>
+                  <thead>
+                    <tr>
+                      <th style={{...th,padding:"6px 14px"}}>Distance</th>
+                      <th style={{...th,padding:"6px 14px"}}>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleSplits.map(({label, m: splitM}) => {
+                      const splitSec = totalSec / raceM * splitM;
+                      const isFinish = Math.abs(splitM - raceM) < 0.01;
+                      return (
+                        <tr key={label} style={{background: isFinish ? "#F0EFFE" : "transparent"}}>
+                          <td style={{...td,padding:"5px 14px",color: isFinish ? "#3D2D9E" : "#333",fontWeight: isFinish ? 700 : 400}}>
+                            {label}{isFinish && <span style={{fontSize:10,color:"#7F77DD",marginLeft:6,fontWeight:400}}>finish</span>}
+                          </td>
+                          <td style={{...td,padding:"5px 14px",fontVariantNumeric:"tabular-nums",color: isFinish ? "#3D2D9E" : "#333",fontWeight: isFinish ? 700 : 500}}>
+                            {fmtTime(splitSec)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div style={{color:"#bbb",fontSize:12,paddingTop:4}}>Enter a time and distance above to see splits.</div>
+            )}
+          </>);
+        })()}
 
       </div>
     </div>
