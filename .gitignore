@@ -1,4 +1,5 @@
 node_modules/
 dist/
+training-data.json
 *:Zone.Identifier
 *.pdf
