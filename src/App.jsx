@@ -49,7 +49,7 @@ const phase1blocks = [
     {wk:13,days:[{pm:"AE 9.0 mi"},{pm:"Hills 8x300 form/mod 9.0mi"},{pm:"Mid-week 10.0 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 30 min 6.75mi"},{pm:"Speed maint. 9.25mi"},{pm:"Long 13.0 mi"}], total:"60 mi"},
     {wk:14,days:[{pm:"AE 9.25 mi"},{pm:"2x(6x200) 3k 9.5mi"},{pm:"Mid-week 10.25 mi"},{pm:"Rec 3 mi"},{pm:"Fartlek 6x3 min 9.25mi"},{pm:"Speed maint. 7.25mi"},{pm:"Long 13.5 mi"}], total:"62 mi"},
     {wk:15,days:[{pm:"AE 9.75 mi"},{pm:"Hills 8x300 form/mod 10.25mi"},{pm:"Mid-week 10.75 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 35 min 7.5mi"},{pm:"Speed maint. 9.75mi"},{pm:"Long 14.0 mi"}], total:"65 mi"},
-    {wk:"16 cutback",cut:true,days:[{pm:"AE 6.25 mi"},{pm:"2x(3x200) 3k 7.0mi"},{pm:"Mid-week 7.75 mi"},{pm:"Rec 3 mi"},{pm:"AE 5.5 mi"},{pm:"Speed maint. 7.0mi"},{pm:"Long 10.25 mi"}], total:"46.75 mi"},
+    {wk:"16 cutback",cut:true,days:[{pm:"AE 6.25 mi"},{pm:"2x(3x200) 3k 7.0mi"},{pm:"Mid-week 7.75 mi"},{pm:"Rec 3 mi"},{pm:"Speed maint. 7.0mi"},{pm:"Race 5k",url:"https://www.ugmportland.org/pdxrecovers5k",name:"PDX Recovers 5k"},{pm:"Long 10.25 mi"}], total:"46.75 mi"},
   ]},
 ];
 const phase2ablocks = [
@@ -57,13 +57,13 @@ const phase2ablocks = [
     {wk:1, days:[{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"}], total:"0 mi"},
   ]},
   { title:"Week 2 - Every other day", rows:[
-    {wk:2, days:[{pm:"AE 20 min"},{pm:"OFF"},{pm:"AE 20 min"},{pm:"OFF"},{pm:"AE 20 min"},{pm:"Race 5k",noExtras:true,url:"https://www.bowermantc.com/bowerman-5k",name:"Bowerman 5k"},{pm:"AE 20 min"}], total:"~13 mi"},
+    {wk:2, days:[{pm:"AE 5.5 mi"},{pm:"OFF"},{pm:"Mid-week 6.5 mi"},{pm:"OFF"},{pm:"Speed maint. 4.5mi"},{pm:"Race 5k",noExtras:true,url:"https://www.bowermantc.com/bowerman-5k",name:"Bowerman 5k"},{pm:"Long 7.5 mi"}], total:"30 mi"},
   ]},
   { title:"Week 3 - Resume daily easy running", rows:[
-    {wk:3, days:[{pm:"AE 30 min"},{pm:"AE 30 min"},{pm:"AE 30 min"},{pm:"AE 30 min"},{pm:"AE 30 min"},{pm:"AE 30 min"},{pm:"AE 40 min"}], total:"25.75 mi"},
+    {wk:"3 cutback",cut:true, days:[{pm:"AE 6.5 mi"},{pm:"Fartlek 8x30s (90s rest) 5.5mi"},{pm:"Mid-week 8.0 mi"},{pm:"Rec 3 mi"},{pm:"Fartlek 8x1min (4min rest) 5.5mi"},{pm:"AE 6.5 mi"},{pm:"Long 12.0 mi"}], total:"47 mi"},
   ]},
   { title:"Week 4 - Resume full schedule", rows:[
-    {wk:4, days:[{am:"AM 20 min easy",pm:"AE 8.5 mi"},{pm:"Hills 8x300 form 7.0mi"},{am:"AM 20 min easy",pm:"Mid-week 9.5 mi"},{pm:"Rec 3 mi"},{am:"AM 20 min easy",pm:"Tempo 20 min 7.0mi"},{am:"AM 20 min easy",pm:"Speed maint. 6.5mi"},{pm:"Long 14.0 mi"}], total:"65 mi"},
+    {wk:4, days:[{am:"AM 20 min easy",pm:"AE 8.5 mi"},{pm:"Hills 8x300 form 7.0mi"},{am:"AM 20 min easy",pm:"Mid-week 9.5 mi"},{pm:"Rec 3 mi"},{am:"AM 20 min easy",pm:"Tempo 20 min"},{am:"AM 20 min easy",pm:"Speed maint. 6.5mi"},{pm:"Long 14.0 mi"}], total:"65 mi"},
   ]},
 ];
 
@@ -210,6 +210,8 @@ const workoutDefs = {
   "2x(5x200) 3k 8.25mi":{def:["Warm-up: 3.5 mi easy.","2 sets of 5 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.75 mi easy. Session total 8.25 mi."]},
   "2x(5x200) 3k 9.0mi":{def:["Warm-up: 4.0 mi easy.","2 sets of 5 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.75 mi easy. Session total 9.0 mi."]},
   "2x(6x200) 3k 9.5mi":{def:["Warm-up: 3.75 mi easy.","2 sets of 6 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 3.25 mi easy. Session total 9.5 mi."]},
+  "Fartlek 8x30s (90s rest) 5.5mi":  {def:["Warm-up: 1.75 mi easy.","8 x 30 sec ON at tempo/10k effort / 90 sec OFF at solid AE pace — not jogging.","Cool-down: 1.5 mi easy. Session total 5.5 mi."]},
+  "Fartlek 8x1min (4min rest) 5.5mi": {def:["Warm-up: 0.5 mi easy.","8 x 1 min ON at tempo/10k effort / 4 min OFF at solid AE pace — not jogging.","Cool-down: 0.5 mi easy. Session total 5.5 mi."]},
   "Fartlek 10x60s 8.25mi":{def:["Warm-up: 3.25 mi easy.","10 x 60 sec ON at tempo/10k effort / 60 sec OFF at solid AE pace — not jogging.","Cool-down: 2.75 mi easy. Session total 8.25 mi."]},
   "Fartlek 6x3 min 9.25mi":{def:["Warm-up: 2.75 mi easy.","6 x 3 min ON at tempo/10k effort / 3 min OFF at solid AE pace — not jogging.","Cool-down: 2.25 mi easy. Session total 9.25 mi."]},
   "Hills 6x300 form 6.0mi":{def:["Warm-up: 2.25 mi easy.","6 x 300m gradual uphill at FORM effort (tempo/10k). Tall posture, hips forward, quick turnover, strong push-off. Jog down recovery.","Cool-down: 1.5 mi easy. Session total 6.0 mi."]},
@@ -222,6 +224,7 @@ const workoutDefs = {
   "Hills 8x300 form/mod 9.0mi":{def:["Warm-up: 3.25 mi easy.","8 x 300m gradual uphill alternating FORM (tempo/10k) and MODERATE (3k/5k) reps. Usually 3-5 sec difference. Jog down recovery.","Cool-down: 2.75 mi easy. Session total 9.0 mi."]},
   "Speed maint. 3.75mi":{def:["Warm-up: 1.5 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 0.75 mi easy. Session total 3.75 mi. Relaxed speed only — never straining."]},
   "Speed maint. 4.25mi":{def:["Warm-up: 1.75 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 1.0 mi easy. Session total 4.25 mi. Relaxed speed only — never straining."]},
+  "Speed maint. 4.5mi":{def:["Warm-up: 1.75 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 1.25 mi easy. Session total 4.5 mi. Relaxed speed only — never straining."]},
   "Speed maint. 4.75mi":{def:["Warm-up: 2.0 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 1.25 mi easy. Session total 4.75 mi. Relaxed speed only — never straining."]},
   "Speed maint. 5.0mi":{def:["Warm-up: 2.0 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 1.5 mi easy. Session total 5.0 mi. Relaxed speed only — never straining."]},
   "Speed maint. 5.25mi":{def:["Warm-up: 2.25 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 1.5 mi easy. Session total 5.25 mi. Relaxed speed only — never straining."]},
@@ -1107,7 +1110,7 @@ export default function App() {
               </div>
             ))}
             {Array.from({length:12},(_,i)=>{
-              const dayRaces=[{month:4,day:30,label:"5k"},{month:5,day:13,label:"1mi"},{month:6,day:25,label:"5k"}].filter(r=>r.month===i);
+              const dayRaces=[{month:4,day:30,label:"5k"},{month:5,day:13,label:"1mi"},{month:6,day:11,label:"5k"},{month:6,day:25,label:"5k"}].filter(r=>r.month===i);
               const isCurrentMonth=today.getFullYear()===2026&&today.getMonth()===i;
               const daysInMonth=new Date(2026,i+1,0).getDate();
               return (
