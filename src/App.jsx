@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, Fragment } from "react";
+import { Encoder as FitEncoder, Profile as FitProfile } from "@garmin/fitsdk";
 
 const dayNames = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const th = {textAlign:"left",padding:"4px 6px",color:"#888",fontWeight:500,fontSize:11,borderBottom:"1px solid #e5e5e5",whiteSpace:"nowrap"};
@@ -37,33 +38,33 @@ const phase1blocks = [
     {wk:5,days:[{pm:"AE 6.0 mi"},{pm:"Hills 8x300 form 7.0mi"},{pm:"Mid-week 7.75 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 25 min 6.0mi"},{pm:"Speed maint. 6.25mi"},{pm:"Long 10.0 mi"}], total:"46 mi"},
     {wk:6,days:[{pm:"AE 6.5 mi"},{pm:"2x(5x200) 3k 7.25mi"},{pm:"Mid-week 8.0 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 25 min 6.0mi"},{pm:"Speed maint. 6.75mi"},{pm:"Long 10.5 mi"}], total:"48 mi"},
     {wk:7,days:[{pm:"AE 7.25 mi"},{pm:"Hills 8x300 form 7.5mi"},{pm:"Mid-week 8.25 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 25 min 6.0mi"},{pm:"Speed maint. 7.25mi"},{pm:"Long 10.75 mi"}], total:"50 mi"},
-    {wk:"8 cutback",cut:true,days:[{pm:"AE 4.0 mi"},{pm:"2x(4x200) 3k 5.5mi"},{pm:"Mid-week 6.0 mi"},{pm:"Rec 3 mi"},{pm:"AE 5.5 mi"},{pm:"Speed maint. 4.25mi"},{pm:"Long 7.75 mi"}], total:"36 mi"},
+    {wk:"8 cutback",cut:true,days:[{pm:"AE 4.5 mi"},{pm:"2x(4x200) 3k 6.0mi",noFAKH:true},{pm:"Mid-week 6.5 mi"},{pm:"Rec 0 mi",noFAKH:true},{pm:"AE 6.0 mi"},{pm:"Speed maint. 4.75mi",noFAKH:true},{pm:"Long 8.25 mi"}], total:"36 mi"},
   ]},
   { title:"Block 3 - Push toward target mileage", rows:[
     {wk:9,days:[{pm:"AE 7.5 mi"},{pm:"Hills 8x300 form/mod 8.0mi"},{pm:"Mid-week 8.75 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 30 min 6.75mi"},{pm:"Speed maint. 7.5mi"},{pm:"Long 11.5 mi"}], total:"53 mi"},
-    {wk:10,days:[{pm:"AE 8.5 mi"},{pm:"2x(5x200) 3k 9.0mi"},{pm:"Mid-week 9.25 mi"},{pm:"Rec 3 mi"},{pm:"Speed maint. 6.5mi"},{pm:"Race 5k",url:"https://first-image.org/fifr/",name:"First Image Fun Run"},{pm:"Long 12.0 mi"}], total:"55 mi"},
+    {wk:10,days:[{am:"AM 20 min easy",pm:"AE 6.0 mi"},{am:"AM 20 min easy",pm:"2x(5x200) 3k 6.5mi"},{am:"AM 20 min easy",pm:"Mid-week 6.75 mi"},{pm:"Rec 3 mi"},{am:"AM 20 min easy",pm:"Speed maint. 4.0mi"},{pm:"Race 5k",url:"https://first-image.org/fifr/",name:"First Image Fun Run"},{pm:"Long 12.0 mi"}], total:"55 mi"},
     {wk:11,days:[{pm:"AE 8.5 mi"},{pm:"Hills 8x300 form/mod 8.5mi"},{pm:"Mid-week 9.5 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 30 min 6.75mi"},{pm:"Speed maint. 8.5mi"},{pm:"Long 12.25 mi"}], total:"57 mi"},
-    {wk:"12 cutback",cut:true,days:[{pm:"AE 5.0 mi"},{pm:"2x(4x200) 3k 6.25mi"},{pm:"Mid-week 6.75 mi"},{pm:"Rec 3 mi"},{pm:"Speed maint. 5.5mi"},{pm:"Race 1mi",url:"https://runsignup.com/rosecitymile",name:"Rose City Mile"},{pm:"Long 9.0 mi"}], total:"41 mi"},
+    {wk:"12 cutback",cut:true,days:[{am:"AM 20 min easy",pm:"AE 2.75 mi"},{am:"AM 20 min easy",pm:"2x(4x200) 3k 5.25mi"},{pm:"Mid-week 6.5 mi"},{am:"AM 3 mi easy",pm:"Rec 0 mi"},{pm:"Speed maint. 4.5mi"},{pm:"Race 1mi + 2.5mi CD",url:"https://runsignup.com/rosecitymile",name:"Rose City Mile"},{pm:"Long 10.0 mi"}], total:"44 mi"},
   ]},
   { title:"Block 4 - Peak at 60 mpw, push to 65", rows:[
-    {wk:13,days:[{pm:"AE 9.0 mi"},{pm:"Hills 8x300 form/mod 9.0mi"},{pm:"Mid-week 10.0 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 30 min 6.75mi"},{pm:"Speed maint. 9.25mi"},{pm:"Long 13.0 mi"}], total:"60 mi"},
-    {wk:14,days:[{pm:"AE 9.25 mi"},{pm:"2x(6x200) 3k 9.5mi"},{pm:"Mid-week 10.25 mi"},{pm:"Rec 3 mi"},{pm:"Fartlek 6x3 min 9.25mi"},{pm:"Speed maint. 7.25mi"},{pm:"Long 13.5 mi"}], total:"62 mi"},
-    {wk:15,days:[{pm:"AE 9.75 mi"},{pm:"Hills 8x300 form/mod 10.25mi"},{pm:"Mid-week 10.75 mi"},{pm:"Rec 3 mi"},{pm:"Tempo 35 min 7.5mi"},{pm:"Speed maint. 9.75mi"},{pm:"Long 14.0 mi"}], total:"65 mi"},
-    {wk:"16 cutback",cut:true,days:[{pm:"AE 6.25 mi"},{pm:"2x(3x200) 3k 7.0mi"},{pm:"Mid-week 7.75 mi"},{pm:"Rec 3 mi"},{pm:"Speed maint. 7.0mi"},{pm:"Race 5k",url:"https://www.ugmportland.org/pdxrecovers5k",name:"PDX Recovers 5k"},{pm:"Long 10.25 mi"}], total:"46.75 mi"},
+    {wk:13,days:[{am:"AM 2.5 mi",pm:"AE 6.5 mi"},{am:"AM 2.5 mi",pm:"Hills 8x300 form/mod 6.5mi",noFAKH:true},{pm:"Mid-week 10.0 mi"},{pm:"Rec 3 mi",noFAKH:true},{am:"AM 2.5 mi",pm:"Tempo 30 min 6.75mi"},{pm:"Speed maint. 6.75mi",noFAKH:true},{pm:"Long 13.0 mi"}], total:"60 mi"},
+    {wk:14,days:[{am:"AM 2.5 mi",pm:"AE 6.75 mi"},{am:"AM 2.5 mi",pm:"2x(6x200) 3k 7.0mi",noFAKH:true},{pm:"Mid-week 10.25 mi"},{pm:"Rec 3 mi",noFAKH:true},{am:"AM 2.5 mi",pm:"Fartlek 6x3 min 6.75mi"},{pm:"Speed maint. 7.25mi",noFAKH:true},{pm:"Long 13.5 mi"}], total:"62 mi"},
+    {wk:15,days:[{am:"AM 2.5 mi",pm:"AE 7.25 mi"},{am:"AM 2.5 mi",pm:"Hills 8x300 form/mod 7.75mi",noFAKH:true},{pm:"Mid-week 10.75 mi"},{pm:"Rec 3 mi",noFAKH:true},{am:"AM 2.5 mi",pm:"Tempo 35 min 7.5mi"},{pm:"Speed maint. 7.25mi",noFAKH:true},{pm:"Long 14.0 mi"}], total:"65 mi"},
+    {wk:"16 cutback",cut:true,days:[{am:"AM 2.5 mi",pm:"AE 3.75 mi"},{am:"AM 2.5 mi",pm:"2x(3x200) 3k 4.5mi",noFAKH:true},{pm:"Mid-week 7.75 mi"},{pm:"Rec 3 mi",noFAKH:true},{am:"AM 2.5 mi",pm:"Speed maint. 4.5mi"},{pm:"Race 5k",url:"https://www.ugmportland.org/pdxrecovers5k",name:"PDX Recovers 5k",noFAKH:true},{pm:"Long 10.25 mi"}], total:"46.75 mi"},
   ]},
 ];
 const phase2ablocks = [
-  { title:"Week 1 - Complete rest", rows:[
-    {wk:1, days:[{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"},{pm:"OFF"}], total:"0 mi"},
+  { title:"Week 1 - Easy running", rows:[
+    {wk:1, days:[{pm:"AE 20 min",noExtras:true},{pm:"AE 20 min",noExtras:true},{pm:"AE 20 min",noExtras:true},{pm:"AE 20 min",noExtras:true},{pm:"AE 20 min",noExtras:true},{pm:"AE 20 min",noExtras:true},{pm:"AE 20 min",noExtras:true}], total:"~21 mi"},
   ]},
   { title:"Week 2 - Every other day", rows:[
-    {wk:2, days:[{pm:"AE 5.5 mi"},{pm:"OFF"},{pm:"Mid-week 6.5 mi"},{pm:"OFF"},{pm:"Speed maint. 4.5mi"},{pm:"Race 5k",noExtras:true,url:"https://www.bowermantc.com/bowerman-5k",name:"Bowerman 5k"},{pm:"Long 7.5 mi"}], total:"30 mi"},
+    {wk:2, days:[{pm:"AE 5.5 mi"},{pm:"AE 20 min"},{pm:"Mid-week 6.5 mi"},{pm:"AE 20 min"},{pm:"Speed maint. 4.5mi",noStrength:true,noPrehab:true},{pm:"Race 5k",noExtras:true,url:"https://www.bowermantc.com/bowerman-5k",name:"Bowerman 5k"},{pm:"Long 7.5 mi"}], total:"~34 mi"},
   ]},
   { title:"Week 3 - Resume daily easy running", rows:[
-    {wk:"3 cutback",cut:true, days:[{pm:"AE 6.5 mi"},{pm:"Fartlek 8x30s (90s rest) 5.5mi"},{pm:"Mid-week 8.0 mi"},{pm:"Rec 3 mi"},{pm:"Fartlek 8x1min (4min rest) 5.5mi"},{pm:"AE 6.5 mi"},{pm:"Long 12.0 mi"}], total:"47 mi"},
+    {wk:"3 cutback",cut:true, days:[{pm:"AE 6.5 mi"},{pm:"Fartlek 8x30s (90s rest) 5.5mi",noFAKH:true},{pm:"Mid-week 8.0 mi"},{pm:"Rec 3 mi",noFAKH:true},{pm:"Fartlek 8x1min (4min rest) 5.5mi"},{pm:"AE 6.5 mi",noFAKH:true},{pm:"Long 12.0 mi"}], total:"47 mi"},
   ]},
   { title:"Week 4 - Resume full schedule", rows:[
-    {wk:4, days:[{am:"AM 20 min easy",pm:"AE 8.5 mi"},{pm:"Hills 8x300 form 7.0mi"},{am:"AM 20 min easy",pm:"Mid-week 9.5 mi"},{pm:"Rec 3 mi"},{am:"AM 20 min easy",pm:"Tempo 20 min"},{am:"AM 20 min easy",pm:"Speed maint. 6.5mi"},{pm:"Long 14.0 mi"}], total:"65 mi"},
+    {wk:4, days:[{am:"AM 20 min easy",pm:"AE 8.5 mi"},{pm:"Hills 8x300 form 7.0mi",noFAKH:true},{am:"AM 20 min easy",pm:"Mid-week 9.5 mi"},{pm:"Rec 3 mi",noFAKH:true},{am:"AM 20 min easy",pm:"Tempo 20 min"},{am:"AM 20 min easy",pm:"Speed maint. 6.5mi",noFAKH:true},{pm:"Long 14.0 mi"}], total:"65 mi"},
   ]},
 ];
 
@@ -104,10 +105,10 @@ const workoutDefs = {
   "Mid-week run":{def:["15% of weekly mileage as a single run - at 65 mi/week that is roughly 10 mi.","Run in the hills on dirt where possible.","Start at recovery pace, last portion can pick up to AE pace naturally."]},
   "Long run":    {def:["20-25% of weekly mileage as a single easy run on Sunday.","Start at recovery pace and keep it easy throughout - this is not a workout.","The most important session of the week. Do not skip it."]},
   "Tempo run":   {def:["25-30 min easy run straight into the tempo portion — no break.","20-50 min starting at AE effort (75-80%), building to marathon pace. Let it develop naturally.","4-6 x 100m barefoot strides on grass, 100m jog or 50m walk recovery.","Session total ~6-8 mi depending on tempo duration."]},
-  "Hill reps":   {def:["25-30 min easy warm-up (~2.94 mi).","Form reps: uphill at tempo/10k effort. Focus on: tall posture, hips forward, quick turnover, strong push-off. Jog down recovery.","Mod reps (blocks 3-4): same hill at 3k/5k effort, alternating with form reps.","15 min easy cool-down (~1.76 mi). Session total ~7-8.5 mi."]},
-  "Fartlek":     {def:["25-30 min easy warm-up (~2.94 mi).","On surges at tempo/10k effort. Off recoveries at solid AE pace — not jogging.","Introduced from week 10. 10x60s early, building to 6x3 min by block 4.","15 min easy cool-down (~1.76 mi). Session total ~6-8 mi."]},
-  "Speed maint.":{def:["25-30 min AE warm-up (~2.94 mi), running directly into the 2400m.","2400m stride the straights/jog the turns — first few laps at 3k effort ([3k~100m]/100m), middle at 1500 effort ([1500~100m]/100m), last 1-2 at 800 effort ([800~100m]/100m). All un-timed.","15-20 min easy cool-down (~1.76 mi). Relaxed speed only — never straining."]},
-  "Intervals":  {def:["25-30 min easy warm-up (~2.94 mi).","Reps at 3k effort - e.g. 2x(4x200), 2x(5x200), or 3x(4x300). 100m jog between reps, 400m between sets.","Run on grass or dirt. 15 min easy cool-down (~1.76 mi). Session total ~5.5-6.5 mi."]},
+  "Hill reps":   {def:["25-30 min easy warm-up ([wu25min]).","Form reps: uphill at tempo/10k effort. Focus on: tall posture, hips forward, quick turnover, strong push-off. Jog down recovery.","Mod reps (blocks 3-4): same hill at 3k/5k effort, alternating with form reps.","15 min easy cool-down ([cd15min]). Session total ~7-8.5 mi."]},
+  "Fartlek":     {def:["25-30 min easy warm-up ([wu25min]).","On surges at tempo/10k effort. Off recoveries at solid AE pace — not jogging.","Introduced from week 10. 10x60s early, building to 6x3 min by block 4.","15 min easy cool-down ([cd15min]). Session total ~6-8 mi."]},
+  "Speed maint.":{def:["25-30 min AE warm-up ([wu25min]), running directly into the 2400m.","2400m stride the straights/jog the turns — first few laps at 3k effort ([3k~100m]/100m), middle at 1500 effort ([1500~100m]/100m), last 1-2 at 800 effort ([800~100m]/100m). All un-timed.","15-20 min easy cool-down ([cd15min]). Relaxed speed only — never straining."]},
+  "Intervals":  {def:["25-30 min easy warm-up ([wu25min]).","Reps at 3k effort - e.g. 2x(4x200), 2x(5x200), or 3x(4x300). 100m jog between reps, 400m between sets.","Run on grass or dirt. 15 min easy cool-down ([cd15min]). Session total ~5.5-6.5 mi."]},
   "Race 1mi":    {def:["20 min easy warm-up — finish with 4-6 strides building to race effort.","Race the mile at goal pace. Hit even splits — first lap should feel controlled.","10 min easy cool-down — flush out lactic acid.","Session total ~4-5 mi."]},
   "Race 5k":     {def:["20 min easy warm-up — finish with 4-6 strides building to race effort.","Race at goal pace. Start controlled — do not go out too fast in the first km.","10 min easy cool-down — flush out lactic acid.","Session total ~6-7 mi."]},
   "Recovery":    {def:["20-45 min of slow, easy jogging. No faster than 65% of 5k pace at any point.","The goal is to flush out fatigue - not to add fitness.","Can substitute with a hike, swim, or bike if legs are very tired."]},
@@ -183,46 +184,53 @@ const workoutDefs = {
   ]},
   "RR Perf 11":  {rounds:[
 
-    {round:"Vertical Force — Workout 11 · warm-up (~45 min) · gym required",exercises:["Rotisserie x6 each side","Reach Out x20","Hang Spine Twist x40","Plyometric Jump x1x6"]},
-    {round:"Main Set",exercises:["Squat x4-6","Banded Tippy Bird x3x10 each leg","Box Squat Jump x4-6","Farmer Carry x3x40sec walks"]},
+    {round:"Vertical Force — Workout 11 · warm-up (~45 min) · gym required",exercises:["Rotisserie x8 each side","Reach Out x20","Hang Spine Twist x40","Kettlebell Squat 3x8"]},
+    {round:"Main Set",exercises:["Squat 4x8","Banded Tippy Bird x3x10 each leg","Box Squat Jump 4x8","Farmer Carry x3x40sec walks"]},
   ]},
   "RR Perf 16":  {rounds:[
     {round:"Powerball — Workout 16 · cutback week (~30 min) · medicine ball",exercises:["0.5 mi easy warm-up","Medball Twist x40"]},
     {round:"Main Set — 3 sets, rest 1 min between exercises",exercises:["Medball Twist 'N' Toss x3-8 throws","Medball Triple Bound x2-3 reps","Medball Acceleration Sprint x5x2 min","Medball Push Press x3-5 throws","Medball Granny Toss x5 throws"]},
   ]},
 
+  "Rec 0 mi":    {def:["Full rest — no running. Use recovery tools, sleep, and nutrition to absorb the week's training."]},
   "Rec 3 mi":    {def:["3 miles very easy — fixed recovery day all 16 weeks. No faster than 65% of 5k pace (~8:40+/mi). Flush the fatigue, nothing more."]},
   "AM 20-40 min easy":{def:["20-40 min easy AM run before the afternoon session. Optional but recommended.","Triggers elevated growth hormone levels that make the PM workout feel easier.","Keep it truly easy - recovery pace only."]},
   "AM 20 min easy":{def:["20 min easy AM run before the afternoon session. Optional but recommended.","Triggers elevated growth hormone levels that make the PM workout feel easier.","Keep it truly easy - recovery pace only."]},
   "AM 25 min easy":{def:["25 min easy AM run before the afternoon session.","Keep it truly easy - recovery pace only.","Duration builds from 20 min as the phase progresses."]},
-  "Tempo 15 min":{def:["25-30 min easy warm-up (~2.94 mi), running directly into the tempo.","15 min starting at AE effort (75-80%), building to marathon pace. Let the pace develop naturally — do not force it.","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total ~6 mi."]},
-  "Tempo 20 min":{def:["25-30 min easy warm-up (~2.94 mi), running directly into the tempo.","20 min starting at AE effort (75-80%), building to marathon pace. Let the pace develop naturally — do not force it.","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total ~6.3 mi."]},
-  "Tempo 25 min":{def:["25-30 min easy warm-up (~2.94 mi), running directly into the tempo.","25 min starting at AE effort (75-80%), building to marathon pace. Let the pace develop naturally — do not force it.","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total ~6.7 mi."]},
-  "Tempo 30 min":{def:["25-30 min easy warm-up (~2.94 mi), running directly into the tempo.","30 min starting at AE effort (75-80%), building to marathon pace. Let the pace develop naturally — do not force it.","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total ~7.4 mi."]},
-  "Tempo 35 min":{def:["25-30 min easy warm-up (~2.94 mi), running directly into the tempo.","35 min starting at AE effort (75-80%), building to marathon pace. Let the pace develop naturally — do not force it.","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total ~8.1 mi."]},
-  // Per-week workout defs — WU/CD sized to hit exact session total (WU ~0.6mi longer than CD)
-  "2x(3x200) 3k 4.75mi":{def:["Warm-up: 2.0 mi easy.","2 sets of 3 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 1.5 mi easy. Session total 4.75 mi."]},
-  "2x(3x200) 3k 5.75mi":{def:["Warm-up: 2.5 mi easy.","2 sets of 3 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.0 mi easy. Session total 5.75 mi."]},
-  "2x(3x200) 3k 7.0mi":{def:["Warm-up: 3.25 mi easy.","2 sets of 3 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.5 mi easy. Session total 7.0 mi."]},
-  "2x(4x200) 3k 5.5mi":{def:["Warm-up: 2.25 mi easy.","2 sets of 4 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 1.5 mi easy. Session total 5.5 mi."]},
-  "2x(4x200) 3k 6.25mi":{def:["Warm-up: 2.5 mi easy.","2 sets of 4 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.0 mi easy. Session total 6.25 mi."]},
-  "2x(5x200) 3k 7.25mi":{def:["Warm-up: 3.0 mi easy.","2 sets of 5 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.25 mi easy. Session total 7.25 mi."]},
-  "2x(5x200) 3k 8.25mi":{def:["Warm-up: 3.5 mi easy.","2 sets of 5 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.75 mi easy. Session total 8.25 mi."]},
-  "2x(5x200) 3k 9.0mi":{def:["Warm-up: 4.0 mi easy.","2 sets of 5 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.75 mi easy. Session total 9.0 mi."]},
-  "2x(6x200) 3k 9.5mi":{def:["Warm-up: 3.75 mi easy.","2 sets of 6 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 3.25 mi easy. Session total 9.5 mi."]},
-  "Fartlek 8x30s (90s rest) 5.5mi":  {def:["Warm-up: 1.75 mi easy.","8 x 30 sec ON at tempo/10k effort / 90 sec OFF at solid AE pace — not jogging.","Cool-down: 1.5 mi easy. Session total 5.5 mi."]},
-  "Fartlek 8x1min (4min rest) 5.5mi": {def:["Warm-up: 0.5 mi easy.","8 x 1 min ON at tempo/10k effort / 4 min OFF at solid AE pace — not jogging.","Cool-down: 0.5 mi easy. Session total 5.5 mi."]},
-  "Fartlek 10x60s 8.25mi":{def:["Warm-up: 3.25 mi easy.","10 x 60 sec ON at tempo/10k effort / 60 sec OFF at solid AE pace — not jogging.","Cool-down: 2.75 mi easy. Session total 8.25 mi."]},
-  "Fartlek 6x3 min 9.25mi":{def:["Warm-up: 2.75 mi easy.","6 x 3 min ON at tempo/10k effort / 3 min OFF at solid AE pace — not jogging.","Cool-down: 2.25 mi easy. Session total 9.25 mi."]},
+  "Tempo 15 min":{def:["25-30 min easy warm-up ([wu25min]), running directly into the tempo.","15 min starting at AE effort (75-80%), building to marathon pace. Let the pace develop naturally — do not force it.","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total ~6 mi."]},
+  "Tempo 20 min":{def:["25-30 min easy warm-up ([wu25min]), running directly into the tempo.","20 min starting at AE effort (75-80%), building to marathon pace. Let the pace develop naturally — do not force it.","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total ~6.3 mi."]},
+  "Tempo 25 min":{def:["25-30 min easy warm-up ([wu25min]), running directly into the tempo.","25 min starting at AE effort (75-80%), building to marathon pace. Let the pace develop naturally — do not force it.","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total ~6.7 mi."]},
+  "Tempo 30 min":{def:["25-30 min easy warm-up ([wu25min]), running directly into the tempo.","30 min starting at AE effort (75-80%), building to marathon pace. Let the pace develop naturally — do not force it.","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total ~7.4 mi."]},
+  "Tempo 35 min":{def:["25-30 min easy warm-up ([wu25min]), running directly into the tempo.","35 min starting at AE effort (75-80%), building to marathon pace. Let the pace develop naturally — do not force it.","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total ~8.1 mi."]},
+  "Fartlek 8x30s (90s rest) 5.5mi":{def:["Warm-up: 1.75 mi easy.","8 x 30 sec ON at tempo/10k effort / 90 sec OFF at solid AE pace — not jogging.","Cool-down: 1.5 mi easy. Session total 5.5 mi."]},
+  "Fartlek 8x1min (4min rest) 5.5mi":{def:["Warm-up: 0.5 mi easy.","8 x 1 min ON at tempo/10k effort / 4 min OFF at solid AE pace — not jogging.","Cool-down: 0.5 mi easy. Session total 5.5 mi."]},
   "Hills 6x300 form 6.0mi":{def:["Warm-up: 2.25 mi easy.","6 x 300m gradual uphill at FORM effort (tempo/10k). Tall posture, hips forward, quick turnover, strong push-off. Jog down recovery.","Cool-down: 1.5 mi easy. Session total 6.0 mi."]},
   "Hills 7x300 form 6.5mi":{def:["Warm-up: 2.25 mi easy.","7 x 300m gradual uphill at FORM effort (tempo/10k). Tall posture, hips forward, quick turnover, strong push-off. Jog down recovery.","Cool-down: 1.75 mi easy. Session total 6.5 mi."]},
   "Hills 8x300 form 7.0mi":{def:["Warm-up: 2.25 mi easy.","8 x 300m gradual uphill at FORM effort (tempo/10k). Tall posture, hips forward, quick turnover, strong push-off. Jog down recovery.","Cool-down: 1.75 mi easy. Session total 7.0 mi."]},
   "Hills 8x300 form 7.5mi":{def:["Warm-up: 2.5 mi easy.","8 x 300m gradual uphill at FORM effort (tempo/10k). Tall posture, hips forward, quick turnover, strong push-off. Jog down recovery.","Cool-down: 2.0 mi easy. Session total 7.5 mi."]},
   "Hills 8x300 form/mod 10.25mi":{def:["Warm-up: 4.0 mi easy.","8 x 300m gradual uphill alternating FORM (tempo/10k) and MODERATE (3k/5k) reps. Usually 3-5 sec difference. Jog down recovery.","Cool-down: 3.25 mi easy. Session total 10.25 mi."]},
+  "Hills 8x300 form/mod 7.75mi":{def:["Warm-up: 2.75 mi easy (1.25 mi of WU done as AM run).","8 x 300m gradual uphill alternating FORM (tempo/10k) and MODERATE (3k/5k) reps. Usually 3-5 sec difference. Jog down recovery.","Cool-down: 2.0 mi easy (1.25 mi of CD done as AM run). Session total 7.75 mi."]},
+  "Hills 8x300 form/mod 6.5mi":{def:["Warm-up: 2.0 mi easy (1.25 mi of WU done as AM run).","8 x 300m gradual uphill alternating FORM (tempo/10k) and MODERATE (3k/5k) reps. Usually 3-5 sec difference. Jog down recovery.","Cool-down: 1.5 mi easy (1.25 mi of CD done as AM run). Session total 6.5 mi."]},
   "Hills 8x300 form/mod 8.0mi":{def:["Warm-up: 2.75 mi easy.","8 x 300m gradual uphill alternating FORM (tempo/10k) and MODERATE (3k/5k) reps. Usually 3-5 sec difference. Jog down recovery.","Cool-down: 2.25 mi easy. Session total 8.0 mi."]},
   "Hills 8x300 form/mod 8.5mi":{def:["Warm-up: 3.0 mi easy.","8 x 300m gradual uphill alternating FORM (tempo/10k) and MODERATE (3k/5k) reps. Usually 3-5 sec difference. Jog down recovery.","Cool-down: 2.5 mi easy. Session total 8.5 mi."]},
   "Hills 8x300 form/mod 9.0mi":{def:["Warm-up: 3.25 mi easy.","8 x 300m gradual uphill alternating FORM (tempo/10k) and MODERATE (3k/5k) reps. Usually 3-5 sec difference. Jog down recovery.","Cool-down: 2.75 mi easy. Session total 9.0 mi."]},
+  "2x(3x200) 3k 4.75mi":{def:["Warm-up: 2.0 mi easy.","2 sets of 3 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 1.5 mi easy. Session total 4.75 mi."]},
+  "2x(3x200) 3k 5.75mi":{def:["Warm-up: 2.5 mi easy.","2 sets of 3 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.0 mi easy. Session total 5.75 mi."]},
+  "2x(3x200) 3k 7.0mi":{def:["Warm-up: 3.25 mi easy.","2 sets of 3 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.5 mi easy. Session total 7.0 mi."]},
+  "2x(3x200) 3k 4.5mi":{def:["Warm-up: 2.0 mi easy (1.25 mi of WU done as AM run).","2 sets of 3 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 1.25 mi easy (1.25 mi of CD done as AM run). Session total 4.5 mi."]},
+  "2x(4x200) 3k 5.25mi":{def:["Warm-up: 2.0 mi easy.","2 sets of 4 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 1.5 mi easy. Session total 5.25 mi."]},
+  "2x(4x200) 3k 5.5mi":{def:["Warm-up: 2.25 mi easy.","2 sets of 4 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 1.5 mi easy. Session total 5.5 mi."]},
+  "2x(4x200) 3k 6.0mi":{def:["Warm-up: 2.25 mi easy.","2 sets of 4 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.0 mi easy. Session total 6.0 mi."]},
+  "2x(4x200) 3k 6.25mi":{def:["Warm-up: 2.5 mi easy.","2 sets of 4 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.0 mi easy. Session total 6.25 mi."]},
+  "2x(4x200) 3k 7.75mi":{def:["Warm-up: 3.25 mi easy.","2 sets of 4 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.5 mi easy. Session total 7.75 mi."]},
+  "2x(5x200) 3k 7.25mi":{def:["Warm-up: 3.0 mi easy.","2 sets of 5 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.25 mi easy. Session total 7.25 mi."]},
+  "2x(5x200) 3k 8.25mi":{def:["Warm-up: 3.5 mi easy.","2 sets of 5 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.75 mi easy. Session total 8.25 mi."]},
+  "2x(5x200) 3k 6.5mi":{def:["Warm-up: 2.5 mi easy.","2 sets of 5 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.0 mi easy. Session total 6.5 mi."]},
+  "2x(5x200) 3k 9.0mi":{def:["Warm-up: 3.5 mi easy.","2 sets of 5 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.5 mi easy. Session total 9.0 mi."]},
+  "2x(6x200) 3k 9.5mi":{def:["Warm-up: 3.75 mi easy.","2 sets of 6 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 3.25 mi easy. Session total 9.5 mi."]},
+  "2x(6x200) 3k 7.0mi":{def:["Warm-up: 2.5 mi easy (1.25 mi of WU done as AM run).","2 sets of 6 x 200m at 3k effort (~6:18/mi). 100m jog between reps, 400m jog between sets. Run on grass or dirt.","Cool-down: 2.0 mi easy (1.25 mi of CD done as AM run). Session total 7.0 mi."]},
   "Speed maint. 3.75mi":{def:["Warm-up: 1.5 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 0.75 mi easy. Session total 3.75 mi. Relaxed speed only — never straining."]},
+  "Speed maint. 4.0mi":{def:["Warm-up: 1.5 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 1.0 mi easy. Session total 4.0 mi. Relaxed speed only — never straining."]},
   "Speed maint. 4.25mi":{def:["Warm-up: 1.75 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 1.0 mi easy. Session total 4.25 mi. Relaxed speed only — never straining."]},
   "Speed maint. 4.5mi":{def:["Warm-up: 1.75 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 1.25 mi easy. Session total 4.5 mi. Relaxed speed only — never straining."]},
   "Speed maint. 4.75mi":{def:["Warm-up: 2.0 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 1.25 mi easy. Session total 4.75 mi. Relaxed speed only — never straining."]},
@@ -235,15 +243,15 @@ const workoutDefs = {
   "Speed maint. 6.75mi":{def:["Warm-up: 3.0 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 2.25 mi easy. Session total 6.75 mi. Relaxed speed only — never straining."]},
   "Speed maint. 7.0mi":{def:["Warm-up: 3.0 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 2.5 mi easy. Session total 7.0 mi. Relaxed speed only — never straining."]},
   "Speed maint. 7.25mi":{def:["Warm-up: 3.25 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 2.5 mi easy. Session total 7.25 mi. Relaxed speed only — never straining."]},
-  "Speed maint. 7.5mi":{def:["Warm-up: 3.25 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 2.75 mi easy. Session total 7.5 mi. Relaxed speed only — never straining."]},
-  "Speed maint. 8.5mi":{def:["Warm-up: 4.0 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 3.0 mi easy. Session total 8.5 mi. Relaxed speed only — never straining."]},
+  "Speed maint. 7.5mi":{def:["Warm-up: 3.25 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 2.5 mi easy. Session total 7.5 mi. Relaxed speed only — never straining."]},
+  "Speed maint. 8.5mi":{def:["Warm-up: 3.75 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 2.5 mi easy. Session total 8.5 mi. Relaxed speed only — never straining."]},
   "Speed maint. 9.25mi":{def:["Warm-up: 4.5 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 3.25 mi easy. Session total 9.25 mi. Relaxed speed only — never straining."]},
   "Speed maint. 9.75mi":{def:["Warm-up: 4.75 mi easy AE pace.","2400m stride the straights / jog the turns — first 2 laps at 3k effort ([3k~100m]/100m), middle 2 at 1500 effort ([1500~100m]/100m), last 2 at 800 effort ([800~100m]/100m).","Cool-down: 3.5 mi easy. Session total 9.75 mi. Relaxed speed only — never straining."]},
-  "Tempo 15 min 4.75mi":{def:["20 min easy warm-up (~2.35 mi), running directly into the tempo.","15 min at tempo effort (~7:30/mi, comfortably hard).","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total 4.75 mi."]},
-  "Tempo 20 min 5.5mi":{def:["20 min easy warm-up (~2.35 mi), running directly into the tempo.","20 min at tempo effort (~7:30/mi, comfortably hard).","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total 5.5 mi."]},
-  "Tempo 25 min 6.0mi":{def:["20 min easy warm-up (~2.35 mi), running directly into the tempo.","25 min at tempo effort (~7:30/mi, comfortably hard).","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total 6.0 mi."]},
-  "Tempo 30 min 6.75mi":{def:["20 min easy warm-up (~2.35 mi), running directly into the tempo.","30 min at tempo effort (~7:30/mi, comfortably hard).","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total 6.75 mi."]},
-  "Tempo 35 min 7.5mi":{def:["20 min easy warm-up (~2.35 mi), running directly into the tempo.","35 min at tempo effort (~7:30/mi, comfortably hard).","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total 7.5 mi."]},
+  "Tempo 15 min 4.75mi":{def:["20 min easy warm-up ([wu20min]), running directly into the tempo.","15 min at tempo effort (~7:30/mi, comfortably hard).","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total 4.75 mi."]},
+  "Tempo 20 min 5.5mi":{def:["20 min easy warm-up ([wu20min]), running directly into the tempo.","20 min at tempo effort (~7:30/mi, comfortably hard).","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total 5.5 mi."]},
+  "Tempo 25 min 6.0mi":{def:["20 min easy warm-up ([wu20min]), running directly into the tempo.","25 min at tempo effort (~7:30/mi, comfortably hard).","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total 6.0 mi."]},
+  "Tempo 30 min 6.75mi":{def:["20 min easy warm-up ([wu20min]), running directly into the tempo.","30 min at tempo effort (~7:30/mi, comfortably hard).","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total 6.75 mi."]},
+  "Tempo 35 min 7.5mi":{def:["20 min easy warm-up ([wu20min]), running directly into the tempo.","35 min at tempo effort (~7:30/mi, comfortably hard).","4-6 x 100m barefoot strides on grass (~0.37 mi), 100m jog or 50m walk recovery. Session total 7.5 mi."]},
   "Tempo 20 min 6.0mi":{def:["Warm-up: 1.75 mi easy, running directly into the tempo.","20 min at tempo effort (~7:30/mi, comfortably hard). Finish with 4 x 100m strides on grass.","Cool-down: 1.25 mi easy. Session total 6.0 mi."]},
   "Tempo 20 min 6.25mi":{def:["Warm-up: 2.0 mi easy, running directly into the tempo.","20 min at tempo effort (~7:30/mi, comfortably hard). Finish with 4 x 100m strides on grass.","Cool-down: 1.25 mi easy. Session total 6.25 mi."]},
   "Tempo 20 min 6.5mi":{def:["Warm-up: 2.0 mi easy, running directly into the tempo.","20 min at tempo effort (~7:30/mi, comfortably hard). Finish with 4 x 100m strides on grass.","Cool-down: 1.5 mi easy. Session total 6.5 mi."]},
@@ -255,24 +263,26 @@ const workoutDefs = {
   "Tempo 30 min 8.5mi":{def:["Warm-up: 2.25 mi easy, running directly into the tempo.","30 min at tempo effort (~7:30/mi, comfortably hard). Finish with 4 x 100m strides on grass.","Cool-down: 1.75 mi easy. Session total 8.5 mi."]},
   "Tempo 30 min 9.0mi":{def:["Warm-up: 2.5 mi easy, running directly into the tempo.","30 min at tempo effort (~7:30/mi, comfortably hard). Finish with 4 x 100m strides on grass.","Cool-down: 2.0 mi easy. Session total 9.0 mi."]},
   "Tempo 35 min 9.75mi":{def:["Warm-up: 2.75 mi easy, running directly into the tempo.","35 min at tempo effort (~7:30/mi, comfortably hard). Finish with 4 x 100m strides on grass.","Cool-down: 2.0 mi easy. Session total 9.75 mi."]},
-  "Hills 6x300 form":{def:["25-30 min easy warm-up (~2.94 mi), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","6 x 300m gradual uphill concentrating on great form. Jog down recoveries.","15-20 min easy cool-down (~1.76 mi). Session total ~6 mi."]},
-  "Hills 7x300 form":{def:["25-30 min easy warm-up (~2.94 mi), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","7 x 300m gradual uphill concentrating on great form. Jog down recoveries.","15-20 min easy cool-down (~1.76 mi). Session total ~6.4 mi."]},
-  "Hills 8x300 form":{def:["25-30 min easy warm-up (~2.94 mi), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","8 x 300m gradual uphill concentrating on great form. Jog down recoveries.","15-20 min easy cool-down (~1.76 mi). Session total ~6.8 mi."]},
-  "Hills 8x300 form/mod":{def:["25-30 min easy warm-up (~2.94 mi), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","8 x 300m gradual uphill alternating: FORM reps (tempo/10k effort) and MODERATE reps (3k/5k effort). Jog down recovery. Usually 3-5 sec difference between form and moderate reps.","15-20 min easy cool-down (~1.76 mi). Session total ~6.8 mi."]},
-  "Hills 9x300 form/mod":{def:["25-30 min easy warm-up (~2.94 mi), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","9 x 300m gradual uphill alternating: FORM reps (tempo/10k effort) and MODERATE reps (3k/5k effort). Jog down recovery.","15-20 min easy cool-down (~1.76 mi). Session total ~7.1 mi."]},
-  "Hills 10x300 form/mod":{def:["25-30 min easy warm-up (~2.94 mi), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","10 x 300m gradual uphill alternating: FORM reps (tempo/10k effort) and MODERATE reps (3k/5k effort). Jog down recovery.","15-20 min easy cool-down (~1.76 mi). Session total ~7.5 mi."]},
+  "Hills 6x300 form":{def:["25-30 min easy warm-up ([wu25min]), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","6 x 300m gradual uphill concentrating on great form. Jog down recoveries.","15-20 min easy cool-down ([cd15min]). Session total ~6 mi."]},
+  "Hills 7x300 form":{def:["25-30 min easy warm-up ([wu25min]), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","7 x 300m gradual uphill concentrating on great form. Jog down recoveries.","15-20 min easy cool-down ([cd15min]). Session total ~6.4 mi."]},
+  "Hills 8x300 form":{def:["25-30 min easy warm-up ([wu25min]), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","8 x 300m gradual uphill concentrating on great form. Jog down recoveries.","15-20 min easy cool-down ([cd15min]). Session total ~6.8 mi."]},
+  "Hills 8x300 form/mod":{def:["25-30 min easy warm-up ([wu25min]), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","8 x 300m gradual uphill alternating: FORM reps (tempo/10k effort) and MODERATE reps (3k/5k effort). Jog down recovery. Usually 3-5 sec difference between form and moderate reps.","15-20 min easy cool-down ([cd15min]). Session total ~6.8 mi."]},
+  "Hills 9x300 form/mod":{def:["25-30 min easy warm-up ([wu25min]), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","9 x 300m gradual uphill alternating: FORM reps (tempo/10k effort) and MODERATE reps (3k/5k effort). Jog down recovery.","15-20 min easy cool-down ([cd15min]). Session total ~7.1 mi."]},
+  "Hills 10x300 form/mod":{def:["25-30 min easy warm-up ([wu25min]), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","10 x 300m gradual uphill alternating: FORM reps (tempo/10k effort) and MODERATE reps (3k/5k effort). Jog down recovery.","15-20 min easy cool-down ([cd15min]). Session total ~7.5 mi."]},
   "Hills 9x300 form/mod 8.25mi":{def:["Warm-up: 3.0 mi easy.","9 x 300m gradual uphill alternating FORM (tempo/10k) and MODERATE (3k/5k) reps. Usually 3-5 sec difference. Jog down recovery.","Cool-down: 2.0 mi easy. Session total 8.25 mi."]},
   "Hills 10x300 form/mod 8.5mi":{def:["Warm-up: 3.0 mi easy.","10 x 300m gradual uphill alternating FORM (tempo/10k) and MODERATE (3k/5k) reps. Usually 3-5 sec difference. Jog down recovery.","Cool-down: 2.25 mi easy. Session total 8.5 mi."]},
   "Hills 10x300 form/mod 9.0mi":{def:["Warm-up: 3.25 mi easy.","10 x 300m gradual uphill alternating FORM (tempo/10k) and MODERATE (3k/5k) reps. Usually 3-5 sec difference. Jog down recovery.","Cool-down: 2.5 mi easy. Session total 9.0 mi."]},
   "Fartlek 4x3 min 7.5mi":{def:["Warm-up: 2.25 mi easy.","4 x 3 min ON at tempo/10k effort / 3 min OFF at solid AE pace — not jogging. Total fartlek ~24 min.","Cool-down: 2.25 mi easy. Session total 7.5 mi."]},
-  "Fartlek 10x60s":{def:["25-30 min easy warm-up (~2.94 mi).","10 x 60 sec ON at tempo/10k effort / 60 sec OFF at solid AE pace - not jogging. Total on/off time: ~20 min.","15 min easy cool-down (~1.76 mi). Session total ~7.1 mi."]},
-  "Fartlek 4x3 min":{def:["25-30 min easy warm-up (~2.94 mi).","4 x 3 min ON at tempo/10k effort / 3 min OFF at solid AE pace. Total on/off time: ~24 min.","15 min easy cool-down (~1.76 mi). Session total ~7.6 mi."]},
-  "Fartlek 6x3 min":{def:["25-30 min easy warm-up (~2.94 mi).","6 x 3 min ON at tempo/10k effort / 3 min OFF at solid AE pace. Total on/off time: ~36 min.","15 min easy cool-down (~1.76 mi). Session total ~8.8 mi."]},
-  "2x(3x200) 3k":{def:["25-30 min easy warm-up (~2.94 mi), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","2 sets of 3 x 200m at 3k effort. 100m jog recovery between reps, 400m jog between sets. Run on grass or dirt.","15-20 min easy cool-down (~1.76 mi). Session total ~5.1 mi."]},
-  "2x(4x200) 3k":{def:["25-30 min easy warm-up (~2.94 mi), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","2 sets of 4 x 200m at 3k effort. 100m jog recovery between reps, 400m jog between sets. Run on grass or dirt.","15-20 min easy cool-down (~1.76 mi). Session total ~5.1 mi."]},
-  "2x(5x200) 3k":{def:["25-30 min easy warm-up (~2.94 mi), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","2 sets of 5 x 200m at 3k effort. 100m jog recovery between reps, 400m jog between sets. Run on grass or dirt.","15-20 min easy cool-down (~1.76 mi). Session total ~5.6 mi."]},
-  "2x(6x200) 3k":{def:["25-30 min easy warm-up (~2.94 mi), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","2 sets of 6 x 200m at 3k effort. 100m jog recovery between reps, 400m jog between sets. Run on grass or dirt.","15-20 min easy cool-down (~1.76 mi). Session total ~5.6 mi."]},
-  "3x(4x300) 3k":{def:["25-30 min easy warm-up (~2.94 mi), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","3 sets of 4 x 300m at 3k effort. 100m jog recovery between reps, 400m jog between sets. Run on grass or dirt.","15-20 min easy cool-down (~1.76 mi). Session total ~6.1 mi."]},
+  "Fartlek 10x60s":{def:["25-30 min easy warm-up ([wu25min]).","10 x 60 sec ON at tempo/10k effort / 60 sec OFF at solid AE pace - not jogging. Total on/off time: ~20 min.","15 min easy cool-down ([cd15min]). Session total ~7.1 mi."]},
+  "Fartlek 4x3 min":{def:["25-30 min easy warm-up ([wu25min]).","4 x 3 min ON at tempo/10k effort / 3 min OFF at solid AE pace. Total on/off time: ~24 min.","15 min easy cool-down ([cd15min]). Session total ~7.6 mi."]},
+  "Fartlek 6x3 min":{def:["25-30 min easy warm-up ([wu25min]).","6 x 3 min ON at tempo/10k effort / 3 min OFF at solid AE pace. Total on/off time: ~36 min.","15 min easy cool-down ([cd15min]). Session total ~8.8 mi."]},
+  "Fartlek 6x3 min 9.25mi":{def:["Warm-up: 2.5 mi easy.","6 x 3 min ON at tempo/10k effort / 3 min OFF at solid AE pace — not jogging. Total on/off time: ~36 min.","Cool-down: 2.0 mi easy. Session total 9.25 mi."]},
+  "Fartlek 6x3 min 6.75mi":{def:["Warm-up: 1.25 mi easy (1.25 mi of WU done as AM run).","6 x 3 min ON at tempo/10k effort / 3 min OFF at solid AE pace — not jogging. Total on/off time: ~36 min.","Cool-down: 0.75 mi easy (1.25 mi of CD done as AM run). Session total 6.75 mi."]},
+  "2x(3x200) 3k":{def:["25-30 min easy warm-up ([wu25min]), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","2 sets of 3 x 200m at 3k effort. 100m jog recovery between reps, 400m jog between sets. Run on grass or dirt.","15-20 min easy cool-down ([cd15min]). Session total ~5.1 mi."]},
+  "2x(4x200) 3k":{def:["25-30 min easy warm-up ([wu25min]), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","2 sets of 4 x 200m at 3k effort. 100m jog recovery between reps, 400m jog between sets. Run on grass or dirt.","15-20 min easy cool-down ([cd15min]). Session total ~5.1 mi."]},
+  "2x(5x200) 3k":{def:["25-30 min easy warm-up ([wu25min]), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","2 sets of 5 x 200m at 3k effort. 100m jog recovery between reps, 400m jog between sets. Run on grass or dirt.","15-20 min easy cool-down ([cd15min]). Session total ~5.6 mi."]},
+  "2x(6x200) 3k":{def:["25-30 min easy warm-up ([wu25min]), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","2 sets of 6 x 200m at 3k effort. 100m jog recovery between reps, 400m jog between sets. Run on grass or dirt.","15-20 min easy cool-down ([cd15min]). Session total ~5.6 mi."]},
+  "3x(4x300) 3k":{def:["25-30 min easy warm-up ([wu25min]), then 4-6 strides (2-3 at 3k, 2-3 at 1500 effort).","3 sets of 4 x 300m at 3k effort. 100m jog recovery between reps, 400m jog between sets. Run on grass or dirt.","15-20 min easy cool-down ([cd15min]). Session total ~6.1 mi."]},
   "OFF":         {def:["Complete rest day. No running, no cross-training. Full recovery."]},
 };
 
@@ -314,6 +324,15 @@ const getWorkoutDef = (key) => {
   if (m) return { bg, color, def:[`${m[1]} miles — 15% of weekly mileage. Run in the hills on dirt. Start easy, last portion can pick up to AE pace.`]};
   m = key.match(/^Long ([\d.]+) mi$/);
   if (m) return { bg, color, def:[`${m[1]} miles easy — ${parseFloat(m[1])>=15?"~22.5%":"~20%"} of weekly mileage. Start easy and stay easy throughout.`]};
+  m = key.match(/^(Race (?:1mi|5k)) \+ ([\d.]+)mi CD$/);
+  if (m) {
+    const base = workoutDefs[m[1]];
+    if (base) {
+      const cdMi = parseFloat(m[2]);
+      const def = base.def.map(line => /cool[-\s]?down/i.test(line) ? `Cool-down: ${cdMi} mi easy — flush out lactic acid.` : line);
+      return { bg, color, def };
+    }
+  }
   return null;
 };
 
@@ -328,7 +347,9 @@ const pillLabel = (t) => {
   m = t.match(/^Fartlek (.+?)(?:\s+[\d.]+mi)?$/);  if (m) return ["Fartlek",      m[1]];
   m = t.match(/^(\d+x\(\d+x\d+\)|3x\(\d+x\d+\)) 3k/); if (m) return ["Intervals", m[1]];
   m = t.match(/^Rec(?:overy)? ([\d.]+ mi)/);       if (m) return ["Recovery",     m[1]];
-  m = t.match(/^AM ([\d-]+ min)/);                 if (m) return ["AM run",       m[1]];
+  m = t.match(/^AM ([\d.-]+ (?:min|mi))/);          if (m) return ["AM run",       m[1]];
+  m = t.match(/^Race (1mi)/);                        if (m) return ["Race",         "1 mi"];
+  m = t.match(/^Race (5k)/);                         if (m) return ["Race",         "5k"];
   m = t.match(/^(FAKH S\d|RR (Prec|Perf) \d+)/);  if (m) return ["Strength",     t];
   const staticSpecs = {
     "Race 1mi":["Race","1 mi"], "Race 5k":["Race","5k"],
@@ -477,6 +498,7 @@ const precisionFriByWeek = [
   "RR Prec 4","RR Prec 6","RR Prec 1","RR Prec 3",
   "RR Prec 5","RR Prec 7","RR Prec 2","RR Prec 4",
 ];
+const precisionLate = ["RR Prec 1","RR Prec 2","RR Prec 3","RR Prec 4","RR Prec 5"];
 const perfByWeek = [
   "RR Perf 8","RR Perf 9","RR Perf 10","RR Perf 11","RR Perf 8",
   "RR Perf 9","RR Perf 10","RR Perf 11","RR Perf 8","RR Perf 9",
@@ -485,6 +507,22 @@ const perfByWeek = [
 ];
 const getStrengthLabel = (globalWeekIndex, dayIndex) => {
   const wi = globalWeekIndex % 16;
+  // Phase 1a weeks 3-4: Perf Tue/Fri, Prec Wed — no Mon/Thu/Sat strength
+  if (globalWeekIndex >= 17 && globalWeekIndex <= 19) {
+    if (dayIndex === 1) return perfByWeek[wi] || "RR Perf 8";
+    if (dayIndex === 2) return precisionLate[(globalWeekIndex - 12) % 5];
+    if (dayIndex === 4) return perfByWeek[(wi + 1) % 16] || "RR Perf 8";
+    return null;
+  }
+  if (wi >= 12) {
+    // Block 4: Perf Tue, Prec Wed, Perf Fri — nothing else
+    if (dayIndex === 0) return null;
+    if (dayIndex === 1) return perfByWeek[wi] || "RR Perf 8";
+    if (dayIndex === 2) return precisionLate[(globalWeekIndex - 12) % 5];
+    if (dayIndex === 3) return null;
+    if (dayIndex === 4) return perfByWeek[(wi + 1) % 16] || "RR Perf 8";
+    if (dayIndex === 5) return null;
+  }
   if (dayIndex === 0) return precisionByWeek[wi] || "RR Prec 1";
   if (dayIndex === 4) return precisionFriByWeek[wi] || "RR Prec 2";
   if (dayIndex === 2) return perfByWeek[wi] || "RR Perf 8";
@@ -493,17 +531,23 @@ const getStrengthLabel = (globalWeekIndex, dayIndex) => {
   if (dayIndex === 5) return "FAKH S3";
   return null;
 };
+const getPrehabLabel = (pm) => {
+  if (!pm || pm === "OFF") return null;
+  if (/^(Long|Race)/.test(pm)) return null;
+  if (/^(AE|Mid-week|Rec)/.test(pm)) return "Prehab TL";
+  return "Prehab BL";
+};
 
 const getWeekKeys = (b, r, ri, blockOffset) => {
   const keys = [];
   r.days.forEach((d, di) => {
     const stLabel = getStrengthLabel(blockOffset + ri, di);
     if (d.am) keys.push(`${b.title}-${ri}-${di}-am`);
-    if (d.pm !== "OFF" && !d.noExtras && stLabel) keys.push(`${b.title}-${ri}-${di}-st`);
-    if (d.pm !== "OFF" && !d.noExtras) keys.push(`${b.title}-${ri}-${di}-pp`);
-    if (d.pm !== "OFF" && !d.noExtras) keys.push(`${b.title}-${ri}-${di}-pr`);
+    if (d.pm !== "OFF" && !d.noExtras && !d.noStrength && stLabel && !(d.noFAKH && stLabel.startsWith('FAKH'))) keys.push(`${b.title}-${ri}-${di}-st`);
+    if (d.pm !== "OFF" && !d.noExtras && !d.noStrength) keys.push(`${b.title}-${ri}-${di}-pp`);
+    if (d.pm !== "OFF" && !d.noExtras && !d.noPrehab && getPrehabLabel(d.pm)) keys.push(`${b.title}-${ri}-${di}-pr`);
     keys.push(`${b.title}-${ri}-${di}-pm`);
-    if (d.pm !== "OFF" && !d.noExtras) keys.push(`${b.title}-${ri}-${di}-sc`);
+    if (d.pm !== "OFF" && !d.noExtras && !d.noStrength) keys.push(`${b.title}-${ri}-${di}-sc`);
     if (d.pm !== "OFF" && !d.noExtras) keys.push(`${b.title}-${ri}-${di}-sy`);
     if (d.pm !== "OFF" && !d.noExtras) keys.push(`${b.title}-${ri}-${di}-ph`);
   });
@@ -513,6 +557,33 @@ const getWeekKeys = (b, r, ri, blockOffset) => {
 const WEEK1_START = new Date(2026, 2, 23);
 const today = new Date();
 today.setHours(0,0,0,0);
+
+const upcomingRaces = (() => {
+  const races = [];
+  const sets = [
+    { blocks: phase1blocks, weekOffset: 0 },
+    { blocks: phase2ablocks, weekOffset: 16 },
+    { blocks: phase1bblocks, weekOffset: 20 },
+  ];
+  for (const { blocks, weekOffset } of sets) {
+    let blockOffset = weekOffset;
+    for (const b of blocks) {
+      for (let ri = 0; ri < b.rows.length; ri++) {
+        for (let di = 0; di < b.rows[ri].days.length; di++) {
+          const d = b.rows[ri].days[di];
+          if (d.pm && /^Race /.test(d.pm)) {
+            const raceDate = new Date(WEEK1_START);
+            raceDate.setDate(raceDate.getDate() + (blockOffset + ri) * 7 + di);
+            const daysUntil = Math.round((raceDate - today) / 86400000);
+            if (daysUntil >= 0 && daysUntil <= 10) races.push({ date: raceDate, name: d.name || d.pm, label: d.pm, daysUntil });
+          }
+        }
+      }
+      blockOffset += b.rows.length;
+    }
+  }
+  return races.sort((a, b) => a.daysUntil - b.daysUntil);
+})();
 
 const getWeekStart = (weekIndex) => {
   const d = new Date(WEEK1_START);
@@ -544,7 +615,7 @@ const DayMileage = ({mi, runningTotal, goal, pct}) => {
       style={{position:"absolute",bottom:4,right:6,cursor:"default",userSelect:"none"}}>
       {hovered && pct !== null
         ? <div style={{fontSize:10,color:"#7F77DD",fontWeight:700,lineHeight:1.3}}>{pct}% of week</div>
-        : <div style={{fontSize:10,color:"#999",fontWeight:700,lineHeight:1.3}}>{mi} mi</div>
+        : <div style={{fontSize:10,color:"#999",fontWeight:700,lineHeight:1.3}}>{mi ?? 0} mi</div>
       }
       {!isNaN(goal) && (
         <div style={{fontSize:9,fontWeight:500,lineHeight:1.3,
@@ -563,6 +634,12 @@ const getDayMiles = (pm, am, b4=83) => {
       const mins = parseFloat(key.match(/(\d+)\s*min/)?.[1] || 0);
       const cat = key.startsWith("AM") ? "AM run" : "Easy / AE";
       return Math.round(mins / catMinPerMile(cat, b4) * 4) / 4;
+    }
+    if (key.startsWith("Race")) {
+      const raceMi = key.includes("10k") ? 6.2 : key.includes("5k") ? 3.1 : (key.includes("mile")||key.includes("1mi")) ? 1.0 : 3.1;
+      const wuMi = 20 / catMinPerMile("Easy / AE", b4);
+      const cdMi = 10 / catMinPerMile("Recovery", b4);
+      return Math.round((wuMi + raceMi + cdMi) * 4) / 4;
     }
     const m = key.match(/(\d+\.?\d*)mi$/) || key.match(/(\d+\.?\d*)\s*mi\b/);
     if (m) return parseFloat(m[1]);
@@ -597,18 +674,447 @@ const getDayMiles = (pm, am, b4=83) => {
       const cdMi = 15 / catMinPerMile("Recovery", b4);
       return Math.round((wuMi + 1.5 + cdMi) * 4) / 4;
     }
-    if (key.startsWith("Race")) {
-      const raceMi = key.includes("10k") ? 6.2 : key.includes("5k") ? 3.1 : (key.includes("mile")||key.includes("1mi")) ? 1.0 : 3.1;
-      const wuMi = 20 / catMinPerMile("Easy / AE", b4);
-      const cdMi = 10 / catMinPerMile("Recovery", b4);
-      return Math.round((wuMi + raceMi + cdMi) * 4) / 4;
-    }
     return 0;
   };
   return Math.round((extract(pm) + extract(am)) * 4) / 4;
 };
 
-const WeekTable = ({blocks, activeId, onClickCell, checked, onToggle, onBulkToggle, weekOffset=0, b4=83}) => {
+const downloadICS = (filename, content) => {
+  const blob = new Blob([content], {type:"text/calendar;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+};
+
+const generateICS = (block, blockOffset) => {
+  const fmtDate = (d) => `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+  const esc = (s) => String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+  const events = [];
+  block.rows.forEach((r, ri) => {
+    const weekStart = getWeekStart(blockOffset + ri);
+    r.days.forEach((d, di) => {
+      if (d.pm === "OFF") return;
+      const date = new Date(weekStart);
+      date.setDate(date.getDate() + di);
+      const ds = fmtDate(date);
+      const de = fmtDate(new Date(date.getTime() + 86400000));
+      const uid = (sfx) => `tv-${blockOffset+ri}-${di}-${sfx}@training-vibes`;
+      const ev = (label, sfx, raceName) => {
+        const [cat, spec] = pillLabel(label);
+        let summary = spec ? `${cat} — ${spec}` : cat;
+        if (raceName) summary += ` · ${raceName}`;
+        events.push(`BEGIN:VEVENT\r\nDTSTART;VALUE=DATE:${ds}\r\nDTEND;VALUE=DATE:${de}\r\nSUMMARY:${esc(summary)}\r\nUID:${uid(sfx)}\r\nEND:VEVENT`);
+      };
+      const wi = blockOffset + ri;
+      if (d.am) ev(d.am, "am");
+      const stLabel = getStrengthLabel(wi, di);
+      if (!d.noExtras && !d.noStrength && stLabel && !(d.noFAKH && stLabel.startsWith('FAKH'))) ev(stLabel, "st");
+      if (!d.noExtras && !d.noStrength) ev((wi*7+di)%2===0?"Push ups":"Pull ups", "pp");
+      if (!d.noExtras && !d.noPrehab) { const prEv = getPrehabLabel(d.pm); if (prEv) ev(prEv, "pr"); }
+      ev(d.pm, "pm", d.name);
+      if (!d.noExtras && !d.noStrength) ev("Strength Core", "sc");
+      if (!d.noExtras) {
+        ev("Yoga", "sy");
+        ev("Recovery Tools", "ph");
+      }
+    });
+  });
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Training Vibes//Training Plan//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",...events,"END:VCALENDAR"].join("\r\n");
+};
+
+const FIT_RUNNING_CATS = new Set(["Easy / AE","Mid-week","Long run","Tempo","Hill reps","Fartlek","Speed maint.","Intervals","Recovery","AM run","Race"]);
+
+const buildFitSteps = (label) => {
+  const [cat] = pillLabel(label);
+  const wucd = parseWuCd(label);
+  const wu = wucd?.wu ? parseFloat(wucd.wu) : null;
+  const cd = wucd?.cd ? parseFloat(wucd.cd) : null;
+  const steps = [];
+  const miToFit = (mi) => Math.round(parseFloat(mi) * 1609.344 * 100);
+  const mToFit  = (m)  => Math.round(m * 100);
+  const minToFit = (min) => Math.round(parseFloat(min) * 60 * 1000);
+  const secToFit = (s)   => Math.round(parseFloat(s) * 1000);
+  const addStep = (name, durType, durVal, intensity) =>
+    steps.push({ wktStepName: name.slice(0,30), durationType: durType, durationValue: durVal, targetType: 2, intensity });
+  const addRepeat = (toIdx, count) =>
+    steps.push({ wktStepName: `x${count}`, durationType: 6, durationValue: count, targetType: 0, targetValue: toIdx });
+
+  switch (cat) {
+    case "Easy / AE": {
+      const m = label.match(/^AE ([\d.]+) mi$/);
+      addStep("Easy / AE run", 1, m ? miToFit(m[1]) : 0, 0);
+      break;
+    }
+    case "Mid-week": {
+      const m = label.match(/^Mid-week ([\d.]+) mi$/);
+      addStep("Mid-week run", 1, m ? miToFit(m[1]) : 0, 0);
+      break;
+    }
+    case "Long run": {
+      const m = label.match(/^Long ([\d.]+) mi$/);
+      addStep("Long run", 1, m ? miToFit(m[1]) : 0, 0);
+      break;
+    }
+    case "Recovery": {
+      const m = label.match(/^Rec ([\d.]+) mi$/);
+      const mi = m ? parseFloat(m[1]) : 0;
+      if (mi <= 0) addStep("Rest day", 5, 0, 1);
+      else addStep("Recovery run", 1, miToFit(mi), 4);
+      break;
+    }
+    case "AM run": {
+      const m = label.match(/^AM (\d+)(?:-(\d+))? min/);
+      const mins = m ? (m[2] ? (parseInt(m[1]) + parseInt(m[2])) / 2 : parseInt(m[1])) : 20;
+      addStep("AM easy run", 0, minToFit(mins), 0);
+      break;
+    }
+    case "Tempo": {
+      const m = label.match(/^Tempo (\d+) min/);
+      addStep("Warm-up", 1, miToFit(wu ?? 2.25), 2);
+      addStep(m ? `Tempo ${m[1]} min` : "Tempo effort", m ? 0 : 5, m ? minToFit(m[1]) : 0, 0);
+      addStep("Cool-down", 1, miToFit(cd ?? 1.5), 3);
+      break;
+    }
+    case "Hill reps": {
+      const hm = label.match(/^Hills (\d+)x(\d+)/);
+      addStep("Warm-up", 1, miToFit(wu ?? 2.94), 2);
+      if (hm) {
+        const repStart = steps.length;
+        addStep(`${hm[2]}m hill effort`, 1, mToFit(parseInt(hm[2])), 5);
+        addStep("Jog down recovery", 1, mToFit(parseInt(hm[2])), 4);
+        addRepeat(repStart, parseInt(hm[1]));
+      } else {
+        addStep("Hill reps", 5, 0, 5);
+      }
+      addStep("Cool-down", 1, miToFit(cd ?? 1.76), 3);
+      break;
+    }
+    case "Fartlek": {
+      const fm = label.match(/Fartlek (\d+)x(\d+)\s*(s(?:ec)?|min)/i);
+      addStep("Warm-up", 1, miToFit(wu ?? 2.94), 2);
+      if (fm) {
+        const isMin = fm[3].startsWith("m");
+        const secs = isMin ? parseInt(fm[2]) * 60 : parseInt(fm[2]);
+        const repStart = steps.length;
+        addStep(`${fm[2]}${isMin?"min":"s"} surge`, 0, secToFit(secs), 5);
+        addStep(`${fm[2]}${isMin?"min":"s"} AE recovery`, 0, secToFit(secs), 4);
+        addRepeat(repStart, parseInt(fm[1]));
+      } else {
+        addStep("Fartlek surges", 5, 0, 5);
+      }
+      addStep("Cool-down", 1, miToFit(cd ?? 1.76), 3);
+      break;
+    }
+    case "Speed maint.": {
+      addStep("AE warm-up", 1, miToFit(wu ?? 2.94), 0);
+      addStep("Stride straights 2400m", 1, mToFit(2400), 5);
+      addStep("Cool-down", 1, miToFit(cd ?? 1.76), 3);
+      break;
+    }
+    case "Intervals": {
+      const im = label.match(/^(\d+)x\((\d+)x(\d+)\)/);
+      addStep("Warm-up", 1, miToFit(wu ?? 2.94), 2);
+      if (im) {
+        const [, sets, reps, dist] = im;
+        const innerStart = steps.length;
+        addStep(`${dist}m fast`, 1, mToFit(parseInt(dist)), 5);
+        addStep("100m jog", 1, mToFit(100), 4);
+        addRepeat(innerStart, parseInt(reps));
+        addStep("400m jog (set rest)", 1, mToFit(400), 4);
+        addRepeat(innerStart, parseInt(sets));
+      } else {
+        addStep("Intervals", 5, 0, 5);
+      }
+      addStep("Cool-down", 1, miToFit(cd ?? 1.76), 3);
+      break;
+    }
+    case "Race": {
+      addStep("Warm-up 20 min", 0, minToFit(20), 2);
+      addStep(label.replace(/^Race\s*/, "Race ").slice(0,30), 5, 0, 5);
+      addStep("Cool-down 10 min", 0, minToFit(10), 3);
+      break;
+    }
+    default:
+      addStep(label.slice(0, 30), 5, 0, 0);
+  }
+
+  return steps;
+};
+
+const exportPillFit = (label, filename) => {
+  const [cat] = pillLabel(label);
+  const isRunning = FIT_RUNNING_CATS.has(cat);
+  const steps = isRunning
+    ? buildFitSteps(label)
+    : [{ wktStepName: label.slice(0,30), durationType: 5, durationValue: 0, targetType: 2, intensity: 0 }];
+  const enc = new FitEncoder();
+  enc.writeMesg({ mesgNum: FitProfile.MesgNum.FILE_ID, type: 5, manufacturer: 255, product: 0, timeCreated: new Date() });
+  enc.writeMesg({ mesgNum: FitProfile.MesgNum.WORKOUT, wktName: label.slice(0, 60), sport: isRunning ? 1 : 10, numValidSteps: steps.length });
+  steps.forEach((step, i) => enc.writeMesg({ mesgNum: FitProfile.MesgNum.WORKOUT_STEP, messageIndex: i, ...step }));
+  const bytes = enc.close();
+  const blob = new Blob([bytes], { type: "application/octet-stream" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+};
+
+const exportDayFit = (d, blockOffset, ri, di) => {
+  const wi = blockOffset + ri;
+  const wk = wi + 1;
+  const day = dayNames[di].toLowerCase();
+  const slug = (label) => label.replace(/[^a-z0-9]+/gi, "-").toLowerCase().replace(/^-|-$/g, "");
+  const fname = (label) => `wk${wk}-${day}-${slug(label)}.fit`;
+
+  const stLabel = getStrengthLabel(wi, di);
+  const ppLabel = (wi*7+di)%2===0 ? "Push ups" : "Pull ups";
+  const prLabel = getPrehabLabel(d.pm);
+
+  const pills = [];
+  if (d.am) pills.push(d.am);
+  if (d.pm !== "OFF" && !d.noExtras && !d.noStrength && stLabel && !(d.noFAKH && stLabel.startsWith('FAKH'))) pills.push(stLabel);
+  if (d.pm !== "OFF" && !d.noExtras && !d.noStrength) pills.push(ppLabel);
+  if (d.pm !== "OFF" && !d.noExtras && !d.noPrehab && prLabel) pills.push(prLabel);
+  if (d.pm && d.pm !== "OFF") pills.push(d.pm);
+  if (d.pm !== "OFF" && !d.noExtras && !d.noStrength) pills.push("Strength Core");
+  if (d.pm !== "OFF" && !d.noExtras) pills.push("Yoga", "Recovery Tools");
+
+  pills.forEach(label => exportPillFit(label, fname(label)));
+};
+
+// ── Garmin Connect workout JSON builder ──────────────────────────────────────
+const GC_STEP = {
+  warmUp:   { stepTypeId: 1, stepTypeKey: "warmUp" },
+  coolDown: { stepTypeId: 2, stepTypeKey: "coolDown" },
+  interval: { stepTypeId: 3, stepTypeKey: "interval" },
+  recovery: { stepTypeId: 4, stepTypeKey: "recovery" },
+  rest:     { stepTypeId: 5, stepTypeKey: "rest" },
+  other:    { stepTypeId: 7, stepTypeKey: "other" },
+};
+const GC_NO_TARGET = { workoutTargetTypeId: 1, workoutTargetTypeKey: "no.target" };
+
+const gcExec = (order, typeKey, condKey, condId, unitKey, value) => ({
+  type: "ExecutableStepDTO", stepId: null, stepOrder: order, childStepId: null, description: null,
+  stepType: GC_STEP[typeKey] || GC_STEP.other,
+  endCondition: { conditionTypeKey: condKey, conditionTypeId: condId },
+  preferredEndConditionUnit: unitKey ? { unitKey } : null,
+  endConditionValue: value ?? null,
+  endConditionCompare: null, endConditionZone: null,
+  targetType: GC_NO_TARGET, targetValueOne: null, targetValueTwo: null, zoneNumber: null,
+});
+const gcMi   = (i, mi, t) => gcExec(i, t, "distance", 3, "kilometer", Math.round(parseFloat(mi) * 1609.344));
+const gcM    = (i, m,  t) => gcExec(i, t, "distance", 3, "meter",     Math.round(m));
+const gcMin  = (i, min,t) => gcExec(i, t, "time",     2, "second",    Math.round(parseFloat(min) * 60));
+const gcOpen = (i, t)     => gcExec(i, t, "lap.button", 1, null, null);
+const gcRepeat = (i, count, inner) => ({
+  type: "RepeatGroupDTO", stepId: null, stepOrder: i, childStepId: 1,
+  numberOfIterations: count, smartRepeat: false, workoutSteps: inner,
+});
+
+const buildGarminWorkout = (label) => {
+  const [cat] = pillLabel(label);
+  const wucd = parseWuCd(label);
+  const wu = wucd?.wu ? parseFloat(wucd.wu) : null;
+  const cd = wucd?.cd ? parseFloat(wucd.cd) : null;
+  const isRunning = FIT_RUNNING_CATS.has(cat);
+  const sport = isRunning
+    ? { sportTypeId: 1, sportTypeKey: "running" }
+    : { sportTypeId: 4, sportTypeKey: "other" };
+
+  let steps = [];
+  switch (cat) {
+    case "Easy / AE": {
+      const m = label.match(/^AE ([\d.]+) mi$/);
+      steps = [m ? gcMi(1, m[1], "interval") : gcOpen(1, "interval")];
+      break;
+    }
+    case "Mid-week": {
+      const m = label.match(/^Mid-week ([\d.]+) mi$/);
+      steps = [m ? gcMi(1, m[1], "interval") : gcOpen(1, "interval")];
+      break;
+    }
+    case "Long run": {
+      const m = label.match(/^Long ([\d.]+) mi$/);
+      steps = [m ? gcMi(1, m[1], "interval") : gcOpen(1, "interval")];
+      break;
+    }
+    case "Recovery": {
+      const m = label.match(/^Rec ([\d.]+) mi$/);
+      const mi = m ? parseFloat(m[1]) : 0;
+      steps = [mi <= 0 ? gcOpen(1, "rest") : gcMi(1, mi, "recovery")];
+      break;
+    }
+    case "AM run": {
+      const m = label.match(/^AM (\d+)(?:-(\d+))? min/);
+      const mins = m ? (m[2] ? (parseInt(m[1]) + parseInt(m[2])) / 2 : parseInt(m[1])) : 20;
+      steps = [gcMin(1, mins, "interval")];
+      break;
+    }
+    case "Tempo": {
+      const m = label.match(/^Tempo (\d+) min/);
+      steps = [
+        gcMi(1, wu ?? 2.25, "warmUp"),
+        m ? gcMin(2, m[1], "interval") : gcOpen(2, "interval"),
+        gcMi(3, cd ?? 1.5, "coolDown"),
+      ];
+      break;
+    }
+    case "Hill reps": {
+      const hm = label.match(/^Hills (\d+)x(\d+)/);
+      steps = [gcMi(1, wu ?? 2.94, "warmUp")];
+      if (hm) steps.push(gcRepeat(2, parseInt(hm[1]), [gcM(1, parseInt(hm[2]), "interval"), gcM(2, parseInt(hm[2]), "recovery")]));
+      else steps.push(gcOpen(2, "interval"));
+      steps.push(gcMi(steps.length + 1, cd ?? 1.76, "coolDown"));
+      break;
+    }
+    case "Fartlek": {
+      const fm = label.match(/Fartlek (\d+)x(\d+)\s*(s(?:ec)?|min)/i);
+      steps = [gcMi(1, wu ?? 2.94, "warmUp")];
+      if (fm) {
+        const mins = fm[3].startsWith("m") ? parseInt(fm[2]) : parseInt(fm[2]) / 60;
+        steps.push(gcRepeat(2, parseInt(fm[1]), [gcMin(1, mins, "interval"), gcMin(2, mins, "recovery")]));
+      } else {
+        steps.push(gcOpen(2, "interval"));
+      }
+      steps.push(gcMi(steps.length + 1, cd ?? 1.76, "coolDown"));
+      break;
+    }
+    case "Speed maint.": {
+      steps = [gcMi(1, wu ?? 2.94, "warmUp"), gcM(2, 2400, "interval"), gcMi(3, cd ?? 1.76, "coolDown")];
+      break;
+    }
+    case "Intervals": {
+      const im = label.match(/^(\d+)x\((\d+)x(\d+)\)/);
+      steps = [gcMi(1, wu ?? 2.94, "warmUp")];
+      if (im) {
+        const [, sets, reps, dist] = im;
+        steps.push(gcRepeat(2, parseInt(sets), [
+          gcRepeat(1, parseInt(reps), [gcM(1, parseInt(dist), "interval"), gcM(2, 100, "recovery")]),
+          gcM(2, 400, "recovery"),
+        ]));
+      } else {
+        steps.push(gcOpen(2, "interval"));
+      }
+      steps.push(gcMi(steps.length + 1, cd ?? 1.76, "coolDown"));
+      break;
+    }
+    case "Race": {
+      steps = [gcMin(1, 20, "warmUp"), gcOpen(2, "interval"), gcMin(3, 10, "coolDown")];
+      break;
+    }
+    default:
+      steps = [gcOpen(1, "other")];
+  }
+
+  return {
+    workoutName: label.slice(0, 60),
+    description: "",
+    sportType: sport,
+    workoutSegments: [{ segmentOrder: 1, sportType: sport, workoutSteps: steps }],
+  };
+};
+
+const sendDayToGarmin = async (d, blockOffset, ri, di) => {
+  const wi = blockOffset + ri;
+  const stLabel = getStrengthLabel(wi, di);
+  const ppLabel = (wi*7+di)%2===0 ? "Push ups" : "Pull ups";
+  const prLabel = getPrehabLabel(d.pm);
+  const pills = [];
+  if (d.am) pills.push(d.am);
+  if (d.pm !== "OFF" && !d.noExtras && !d.noStrength && stLabel && !(d.noFAKH && stLabel.startsWith('FAKH'))) pills.push(stLabel);
+  if (d.pm !== "OFF" && !d.noExtras && !d.noStrength) pills.push(ppLabel);
+  if (d.pm !== "OFF" && !d.noExtras && !d.noPrehab && prLabel) pills.push(prLabel);
+  if (d.pm && d.pm !== "OFF") pills.push(d.pm);
+  if (d.pm !== "OFF" && !d.noExtras && !d.noStrength) pills.push("Strength Core");
+  if (d.pm !== "OFF" && !d.noExtras) pills.push("Yoga", "Recovery Tools");
+
+  const results = await Promise.allSettled(pills.map(label =>
+    fetch("/api/garmin/workout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(buildGarminWorkout(label)),
+    }).then(r => r.json())
+  ));
+  const failed = results.filter(r => r.status === "rejected" || r.value?.error).length;
+  return { total: pills.length, failed };
+};
+
+const NoteCell = ({noteKey, notes, onNoteChange}) => {
+  const [editing, setEditing] = useState(false);
+  const note = notes[noteKey] || "";
+  const taRef = useRef(null);
+
+  const startEditing = (e) => {
+    e.stopPropagation();
+    setEditing(true);
+    if (!note) onNoteChange(noteKey, "• ");
+  };
+
+  useEffect(() => {
+    if (editing && taRef.current) {
+      const ta = taRef.current;
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = ta.value.length;
+    }
+  }, [editing]);
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const ta = taRef.current;
+      const pos = ta.selectionStart;
+      const val = ta.value;
+      const newVal = val.slice(0, pos) + "\n• " + val.slice(ta.selectionEnd);
+      onNoteChange(noteKey, newVal);
+      requestAnimationFrame(() => {
+        if (taRef.current) taRef.current.selectionStart = taRef.current.selectionEnd = pos + 3;
+      });
+    }
+  };
+
+  const handleBlur = () => {
+    const currentVal = taRef.current?.value || "";
+    const trimmed = currentVal.replace(/^[•\s]+$/, "").trim();
+    if (!trimmed) onNoteChange(noteKey, "");
+    setEditing(false);
+  };
+
+  if (editing) {
+    return (
+      <textarea ref={taRef} value={note}
+        onChange={e => onNoteChange(noteKey, e.target.value)}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
+        onClick={e => e.stopPropagation()}
+        rows={3}
+        placeholder="• note..."
+        style={{width:"100%",boxSizing:"border-box",fontSize:13,color:"#333",border:"1px solid #ddd",
+          borderRadius:4,padding:"3px 4px",resize:"vertical",marginTop:3,fontFamily:"inherit",
+          lineHeight:1.4,display:"block"}}
+      />
+    );
+  }
+
+  const lines = note.split("\n").filter(l => l.trim());
+  return (
+    <div onClick={startEditing}
+      title={note || "Add a note..."}
+      style={{marginTop:4,fontSize:13,color:note?"#444":"#aaa",cursor:"text",lineHeight:1.6,
+        minHeight:13,paddingRight:40,wordBreak:"break-word",
+        background:note?"#FFFDE7":"transparent",borderRadius:3,padding:note?"2px 4px":0}}>
+      {lines.length > 0
+        ? lines.slice(0,3).map((line, i) => (
+            <div key={i}>{line.startsWith("•") ? line : "• " + line}</div>
+          )).concat(lines.length > 3 ? [<div key="more" style={{opacity:0.5}}>+{lines.length-3} more…</div>] : [])
+        : "✎"}
+    </div>
+  );
+};
+
+const WeekTable = ({blocks, activeId, onClickCell, checked, onToggle, onBulkToggle, notes={}, onNoteChange, weekOffset=0, b4=83, garminConnected=false}) => {
   const [collapsed, setCollapsed] = useState(() => {
     const todayWeek = Math.floor((today - WEEK1_START) / (7 * 86400000));
     let wi = weekOffset;
@@ -621,6 +1127,26 @@ const WeekTable = ({blocks, activeId, onClickCell, checked, onToggle, onBulkTogg
   });
   const toggle = (title) => setCollapsed(prev=>({...prev,[title]:!prev[title]}));
 
+  const blockWrapperRefs = useRef(new Map());
+  const [xOverlays, setXOverlays] = useState({});
+  useLayoutEffect(() => {
+    const result = {};
+    blockWrapperRefs.current.forEach((wrapper, blockTitle) => {
+      const overlays = [];
+      const wr = wrapper.getBoundingClientRect();
+      wrapper.querySelectorAll('[data-xhdr]').forEach(hdrEl => {
+        const key = hdrEl.dataset.xhdr;
+        const notesEl = wrapper.querySelector(`[data-xnotes="${key}"]`);
+        if (!notesEl) return;
+        const hr = hdrEl.getBoundingClientRect();
+        const nr = notesEl.getBoundingClientRect();
+        overlays.push({ key, left: hr.left - wr.left + wrapper.scrollLeft, top: hr.top - wr.top + wrapper.scrollTop, width: hr.width, height: nr.bottom - hr.top });
+      });
+      if (overlays.length) result[blockTitle] = overlays;
+    });
+    setXOverlays(result);
+  }, [checked]);
+
   let globalWeekIndex = weekOffset;
   const blockWeekOffsets = blocks.map(b => {
     const offset = globalWeekIndex;
@@ -631,18 +1157,39 @@ const WeekTable = ({blocks, activeId, onClickCell, checked, onToggle, onBulkTogg
   return blocks.map((b, bi)=>{
     const isCollapsed = collapsed[b.title];
     const blockOffset = blockWeekOffsets[bi];
+    const blockAllKeys = b.rows.flatMap((r,ri) => getWeekKeys(b, r, ri, blockOffset));
+    const blockDone = blockAllKeys.length > 0 && blockAllKeys.every(k => checked[k]);
     return (
       <div key={b.title} style={{marginBottom:16,border:"1px solid #eee",borderRadius:8,overflow:"hidden"}}>
         <div onClick={()=>toggle(b.title)} className="block-header"
           style={{display:"flex",justifyContent:"space-between",alignItems:"center",
             padding:"8px 12px",cursor:"pointer",background:"#fafafa",
             borderBottom:isCollapsed?"none":"1px solid #eee",userSelect:"none"}}>
-          <span style={{fontWeight:600,fontSize:13}}>{b.title}</span>
-          <span style={{fontSize:12,color:"#aaa",marginLeft:8}}>{isCollapsed ? "▶" : "▼"}</span>
+          <span style={{fontWeight:600,fontSize:13}}>{b.title}{blockDone && <span style={{marginLeft:6,color:"#1D9E75",fontSize:12}}>✓</span>}</span>
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <span onClick={e=>{e.stopPropagation();downloadICS(b.title.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".ics",generateICS(b,blockOffset));}}
+              className="nav-link"
+              style={{fontSize:11,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",
+                borderRadius:6,padding:"2px 8px",fontWeight:600,userSelect:"none",cursor:"pointer"}}>
+              ↓ .ics
+            </span>
+            <span style={{fontSize:12,color:"#aaa"}}>{isCollapsed ? "▶" : "▼"}</span>
+          </div>
         </div>
         {!isCollapsed && (
-          <div style={{overflowX:"auto",padding:"8px 0"}}>
-            <table style={{borderCollapse:"collapse",fontSize:11,width:"100%"}}>
+          <div ref={el => { if (el) blockWrapperRefs.current.set(b.title, el); else blockWrapperRefs.current.delete(b.title); }} style={{overflowX:"auto",padding:"8px 0",position:"relative"}}>
+            {(xOverlays[b.title] || []).map(({key, left, top, width, height}) => (
+              <svg key={key} style={{position:"absolute",left,top,width,height,pointerEvents:"none",zIndex:1}}>
+                <line x1="0" y1="0" x2={width} y2={height} stroke="#1D9E7540" strokeWidth="2"/>
+                <line x1={width} y1="0" x2="0" y2={height} stroke="#1D9E7540" strokeWidth="2"/>
+              </svg>
+            ))}
+            <table style={{borderCollapse:"collapse",fontSize:11,width:"100%",tableLayout:"fixed"}}>
+              <colgroup>
+                <col style={{width:"80px"}}/>
+                {dayNames.map(d=><col key={d}/>)}
+                <col style={{width:"48px"}}/>
+              </colgroup>
               <thead><tr>{["Wk",...dayNames,"Total"].map(h=><th key={h} style={th}>{h}</th>)}</tr></thead>
               <tbody>
                 {b.rows.map((r,ri)=>{
@@ -651,68 +1198,116 @@ const WeekTable = ({blocks, activeId, onClickCell, checked, onToggle, onBulkTogg
                   const dateRange = formatDateRange(weekStart);
                   const weekKeys = getWeekKeys(b, r, ri, blockOffset);
                   const weekAllChecked = weekKeys.length > 0 && weekKeys.every(k => checked[k]);
+                  const cutBg = r.cut ? "#fafafa" : "transparent";
+                  const days = r.days.map((d, di) => {
+                    const stLabel = getStrengthLabel(blockOffset + ri, di);
+                    const cellDate = new Date(weekStart);
+                    cellDate.setDate(cellDate.getDate() + di);
+                    const isToday = di === todayCol;
+                    const isPast = cellDate < today;
+                    const parity = ((blockOffset+ri)*7+di)%2===0;
+                    const dayKeys = [];
+                    if (d.am) dayKeys.push(`${b.title}-${ri}-${di}-am`);
+                    if (d.pm !== "OFF" && !d.noExtras && !d.noStrength && stLabel && !(d.noFAKH && stLabel.startsWith('FAKH'))) dayKeys.push(`${b.title}-${ri}-${di}-st`);
+                    if (d.pm !== "OFF" && !d.noExtras && !d.noStrength) dayKeys.push(`${b.title}-${ri}-${di}-pp`);
+                    if (d.pm !== "OFF" && !d.noExtras && !d.noPrehab) dayKeys.push(`${b.title}-${ri}-${di}-pr`);
+                    dayKeys.push(`${b.title}-${ri}-${di}-pm`);
+                    if (d.pm !== "OFF" && !d.noExtras && !d.noStrength) dayKeys.push(`${b.title}-${ri}-${di}-sc`);
+                    if (d.pm !== "OFF" && !d.noExtras) dayKeys.push(`${b.title}-${ri}-${di}-sy`,`${b.title}-${ri}-${di}-ph`);
+                    const dayAllChecked = dayKeys.length > 0 && dayKeys.every(k => checked[k]);
+                    return { d, di, stLabel, cellDate, isToday, isPast, parity, dayKeys, dayAllChecked };
+                  });
+                  const dayBg = (isToday, isPast) => isToday ? "#f0f7ff" : isPast ? "#fafafa" : cutBg !== "transparent" ? cutBg : undefined;
                   return (
-                    <tr key={ri} style={{background:r.cut?"#fafafa":"transparent"}}>
-                      <td style={{...td,whiteSpace:"nowrap",color:r.cut?"#aaa":"inherit",fontWeight:500}}>
-                        <div>{r.wk}</div>
-                        <div style={{fontSize:9,color:"#bbb",fontWeight:400,marginTop:1}}>{dateRange}</div>
-                        <div style={{marginTop:5,display:"flex",alignItems:"center",gap:4}}>
-                          <input type="checkbox" checked={weekAllChecked} onChange={() => onBulkToggle(weekKeys, !weekAllChecked)} style={{cursor:"pointer",accentColor:"#7F77DD",width:12,height:12}} title="Complete whole week"/>
-                          <span style={{fontSize:9,color:"#bbb"}}>all</span>
-                        </div>
-                      </td>
-                      {r.days.map((d,di)=>{
-                        const stLabel = getStrengthLabel(blockOffset + ri, di);
-                        const isToday = di===todayCol;
-                        const cellDate = new Date(weekStart);
-                        cellDate.setDate(cellDate.getDate() + di);
-                        const isPast = cellDate < today;
-                        const dayKeys = [];
-                        if (d.am) dayKeys.push(`${b.title}-${ri}-${di}-am`);
-                        if (d.pm !== "OFF" && !d.noExtras && stLabel) dayKeys.push(`${b.title}-${ri}-${di}-st`);
-                        if (d.pm !== "OFF" && !d.noExtras) dayKeys.push(`${b.title}-${ri}-${di}-pp`,`${b.title}-${ri}-${di}-pr`);
-                        dayKeys.push(`${b.title}-${ri}-${di}-pm`);
-                        if (d.pm !== "OFF" && !d.noExtras) dayKeys.push(`${b.title}-${ri}-${di}-sc`,`${b.title}-${ri}-${di}-sy`,`${b.title}-${ri}-${di}-ph`);
-                        const dayAllChecked = dayKeys.length > 0 && dayKeys.every(k => checked[k]);
-                        return (
-                          <td key={di} style={{...td,position:"relative",
-                            background:isToday?"#f0f7ff":isPast?"#fafafa":undefined,
-                            borderTop:isToday?"2px solid #7F77DD":undefined,
-                            borderBottom:isToday?"2px solid #7F77DD":"1px solid #f0f0f0",
-                            opacity:isPast?0.8:1}}>
-                            {dayAllChecked && d.pm !== "OFF" && (
-                              <div style={{position:"absolute",inset:0,pointerEvents:"none",overflow:"hidden"}}>
-                                <div style={{position:"absolute",top:"50%",left:0,width:"100%",height:2,background:"#1D9E7540",transform:"rotate(45deg)",transformOrigin:"center"}}/>
-                                <div style={{position:"absolute",top:"50%",left:0,width:"100%",height:2,background:"#1D9E7540",transform:"rotate(-45deg)",transformOrigin:"center"}}/>
-                              </div>
-                            )}
-                            <div style={{fontSize:9,fontWeight:isToday?600:400,color:isToday?"#7F77DD":"#ccc",marginBottom:3,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                    <Fragment key={ri}>
+                      {/* Header row */}
+                      <tr style={{background:cutBg}}>
+                        <td rowSpan={4} style={{...td,whiteSpace:"nowrap",color:r.cut?"#aaa":"inherit",fontWeight:500}}>
+                          <div>{r.wk}</div>
+                          <div style={{fontSize:11,color:"#bbb",fontWeight:400,marginTop:1}}>{dateRange}</div>
+                          <div style={{marginTop:5,display:"flex",alignItems:"center",gap:4}}>
+                            <input type="checkbox" checked={weekAllChecked} onChange={() => onBulkToggle(weekKeys, !weekAllChecked)} style={{cursor:"pointer",accentColor:"#7F77DD",width:12,height:12}} title="Complete whole week"/>
+                            <span style={{fontSize:9,color:"#bbb"}}>all</span>
+                          </div>
+                        </td>
+                        {days.map(({d, di, cellDate, isToday, isPast, dayKeys, dayAllChecked})=>(
+                          <td key={di} data-xhdr={dayAllChecked && d.pm !== "OFF" ? `${b.title}-${ri}-${di}` : undefined} style={{...td, borderBottom:"none", borderTop:isToday?"2px solid #7F77DD":undefined, background:dayBg(isToday,isPast), opacity:isPast?0.8:1}}>
+                            <div style={{fontSize:13,fontWeight:isToday?600:400,color:isToday?"#7F77DD":"#ccc",marginBottom:2,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                               <input type="checkbox" checked={dayAllChecked} onChange={()=>onBulkToggle(dayKeys,!dayAllChecked)} style={{cursor:"pointer",accentColor:"#7F77DD",width:10,height:10,flexShrink:0}} title="Complete whole day"/>
-                              <span>{`${cellDate.getMonth()+1}/${cellDate.getDate()}`}{isToday?" · today":""}</span>
+                              <span>{cellDate.toLocaleDateString("en-US",{month:"short",day:"numeric"})}{isToday?" · today":""}</span>
                             </div>
+                          </td>
+                        ))}
+                        <td rowSpan={4} style={{...td,fontWeight:700,whiteSpace:"nowrap",textAlign:"center",verticalAlign:"middle",fontSize:15,opacity:weekAllChecked?0.35:1,textDecoration:weekAllChecked?"line-through":"none",color:weekAllChecked?"#1D9E75":undefined}}>{r.total}</td>
+                      </tr>
+                      {/* AM row */}
+                      <tr style={{background:cutBg}}>
+                        {days.map(({d, di, stLabel, isToday, isPast, parity})=>(
+                          <td key={di} style={{...td, borderBottom:"none", background:dayBg(isToday,isPast), opacity:isPast?0.8:1}}>
+                            <div style={{fontSize:9,color:"#bbb",fontWeight:700,letterSpacing:"0.06em",marginBottom:2,textAlign:"right"}}>AM</div>
                             {d.am && <CheckRow cKey={`${b.title}-${ri}-${di}-am`} pill={d.am} opt checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
-                            {d.pm !== "OFF" && !d.noExtras && stLabel && <CheckRow cKey={`${b.title}-${ri}-${di}-st`} label={stLabel} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
-                            {d.pm !== "OFF" && !d.noExtras && <CheckRow cKey={`${b.title}-${ri}-${di}-pp`} pill={((blockOffset+ri)*7+di)%2===0?"Push ups":"Pull ups"} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
-                            {d.pm !== "OFF" && !d.noExtras && <CheckRow cKey={`${b.title}-${ri}-${di}-pr`} pill={((blockOffset+ri)*7+di)%2===0?"Prehab BL":"Prehab TL"} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
+                            {d.pm !== "OFF" && !d.noExtras && !d.noStrength && stLabel && !(d.noFAKH && stLabel.startsWith('FAKH')) && <CheckRow cKey={`${b.title}-${ri}-${di}-st`} label={stLabel} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
+                            {d.pm !== "OFF" && !d.noExtras && !d.noStrength && <CheckRow cKey={`${b.title}-${ri}-${di}-pp`} pill={parity?"Push ups":"Pull ups"} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
+                          </td>
+                        ))}
+                      </tr>
+                      {/* PM row */}
+                      <tr style={{background:cutBg}}>
+                        {days.map(({d, di, isToday, isPast, parity})=>(
+                          <td key={di} style={{...td, borderBottom:"none", borderTop:"1px solid #f0f0f0", background:dayBg(isToday,isPast), opacity:isPast?0.8:1}}>
+                            <div style={{fontSize:9,color:"#bbb",fontWeight:700,letterSpacing:"0.06em",marginBottom:2,textAlign:"right"}}>PM</div>
+                            {d.pm !== "OFF" && !d.noExtras && !d.noPrehab && getPrehabLabel(d.pm) && <CheckRow cKey={`${b.title}-${ri}-${di}-pr`} pill={getPrehabLabel(d.pm)} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
                             <CheckRow cKey={`${b.title}-${ri}-${di}-pm`} pill={d.pm} url={d.url} name={d.name} checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>
-                            {d.pm !== "OFF" && !d.noExtras && <CheckRow cKey={`${b.title}-${ri}-${di}-sc`} pill="Strength Core" checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
+                            {d.pm !== "OFF" && !d.noExtras && !d.noStrength && <CheckRow cKey={`${b.title}-${ri}-${di}-sc`} pill="Strength Core" checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
                             {d.pm !== "OFF" && !d.noExtras && <CheckRow cKey={`${b.title}-${ri}-${di}-sy`} label="Yoga" checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
                             {d.pm !== "OFF" && !d.noExtras && <CheckRow cKey={`${b.title}-${ri}-${di}-ph`} label="Recovery Tools" checked={checked} onToggle={onToggle} activeId={activeId} onClickCell={onClickCell} b4={b4}/>}
-                            {(() => {
-                              const mi = getDayMiles(d.pm, d.am, b4);
-                              if (mi <= 0) return null;
-                              const runningTotal = Math.round(r.days.slice(0, di+1).reduce((sum, day) => sum + getDayMiles(day.pm, day.am, b4), 0) * 4) / 4;
-                              const goal = parseFloat(r.total);
-                              const pct = !isNaN(goal) && goal > 0 ? Math.round(mi / goal * 100) : null;
-                              return (
-                                <DayMileage mi={mi} runningTotal={runningTotal} goal={goal} pct={pct} />
-                              );
-                            })()}
                           </td>
-                        );
-                      })}
-                      <td style={{...td,fontWeight:700,whiteSpace:"nowrap",textAlign:"center",verticalAlign:"middle",fontSize:15,opacity:weekAllChecked?0.35:1,textDecoration:weekAllChecked?"line-through":"none",color:weekAllChecked?"#1D9E75":undefined}}>{r.total}</td>
-                    </tr>
+                        ))}
+                      </tr>
+                      {/* Notes/actions row */}
+                      <tr style={{background:cutBg}}>
+                        {days.map(({d, di, isToday, isPast, dayAllChecked})=>{
+                          const mi = getDayMiles(d.pm, d.am, b4);
+                          const runningTotal = Math.round(r.days.slice(0, di+1).reduce((sum, day) => sum + getDayMiles(day.pm, day.am, b4), 0) * 4) / 4;
+                          const goal = parseFloat(r.total);
+                          const pct = !isNaN(goal) && goal > 0 && mi > 0 ? Math.round(mi / goal * 100) : null;
+                          return (
+                            <td key={di} data-xnotes={dayAllChecked && d.pm !== "OFF" ? `${b.title}-${ri}-${di}` : undefined} style={{...td, borderTop:"1px solid #f0f0f0", borderBottom:isToday?"2px solid #7F77DD":"1px solid #f0f0f0", background:dayBg(isToday,isPast), opacity:isPast?0.8:1, position:"relative"}}>
+                              <NoteCell noteKey={`${b.title}-${ri}-${di}-note`} notes={notes} onNoteChange={onNoteChange}/>
+                              {runningTotal > 0 && <DayMileage mi={mi > 0 ? mi : null} runningTotal={runningTotal} goal={goal} pct={pct} />}
+                              {d.pm !== "OFF" && (
+                                <div style={{display:"flex",gap:3,marginTop:3,flexWrap:"wrap"}}>
+                                  {garminConnected && (
+                                    <span
+                                      title="Send each workout to Garmin Connect"
+                                      onClick={async e=>{
+                                        e.stopPropagation();
+                                        const btn = e.currentTarget;
+                                        btn.textContent="→ …";
+                                        try {
+                                          const {total,failed} = await sendDayToGarmin(d,blockOffset,ri,di);
+                                          btn.textContent = failed===0 ? `✓ ${total} sent` : `${total-failed}/${total} sent`;
+                                        } catch { btn.textContent="✗ Error"; }
+                                        setTimeout(()=>{btn.textContent="→ Garmin";},3000);
+                                      }}
+                                      style={{fontSize:9,color:"#1565C0",background:"#E3F2FD",border:"1px solid #90CAF9",
+                                        borderRadius:4,padding:"1px 5px",cursor:"pointer",userSelect:"none",fontWeight:600}}>
+                                      → Garmin
+                                    </span>
+                                  )}
+                                  <span onClick={e=>{e.stopPropagation();exportDayFit(d,blockOffset,ri,di);}}
+                                    title="Download each workout as a .fit file"
+                                    style={{fontSize:9,color:"#1D6FAB",background:"#EAF4FD",border:"1px solid #AACDE8",
+                                      borderRadius:4,padding:"1px 5px",cursor:"pointer",userSelect:"none",fontWeight:600}}>
+                                    ↓ .fit
+                                  </span>
+                                </div>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -753,7 +1348,7 @@ const modules = [
       {name:"Perf 8 — Performance Prep · gym required",exercises:["Warm-up: Banded Arm Circles x20, Pull-Aparts x20, Overhead Carry x1 min, Clean or Snatch x10, Single-Leg Deadlift with Dowel x15ea, Kettlebell Squat x20","Landmine Single-Leg Deadlift x3-8 each side","Squat x5","Kettlebell Swing x12","Suitcase Carry x4x30sec (2 each side, 45sec rest)"]},
       {name:"Perf 9 — Single-Leg Focus · gym required",exercises:["Medball Twist x80","Super Swiss Side Plank x25ea","Long Arm Band Squat x20ea","Archer Press Bridge x2x8","Landmine Single-Leg Deadlift x3x8 each side","Split Squat x3x8 each side","Hip Thrust x3x8","Waiter Carry x2x30sec each side"]},
       {name:"Perf 10 — Horizontal Force · gym required",exercises:["Warm-up: Long Arm Band Squat x20ea, Thread the Needle Plank x20ea, Archer Press Bridge x2x6ea, Split Box Jump x10ea","Romanian Deadlift x3-6","Kettlebell Swing x3-6","Hip Thrust x3-6","Farmer Carry x3x40sec walks"]},
-      {name:"Perf 11 — Vertical Force · gym required",exercises:["Warm-up: Rotisserie x6ea, Reach Out x20, Hang Spine Twist x40, Plyometric Jump x1x6","Squat x4-6","Banded Tippy Bird x3x10 each leg","Box Squat Jump x4-6","Farmer Carry x3x40sec walks"]},
+      {name:"Perf 11 — Vertical Force · gym required",exercises:["Warm-up: Rotisserie x8ea, Reach Out x20, Hang Spine Twist x40, Kettlebell Squat 3x8","Squat 4x8","Banded Tippy Bird x3x10 each leg","Box Squat Jump 4x8","Farmer Carry x3x40sec walks"]},
       {name:"Perf 16 — Powerball · cutback weeks · medicine ball",exercises:["0.5 mi easy + Medball Twist x40","3 sets: Medball Twist N Toss x3-8 throws","3 sets: Medball Triple Bound x2-3 reps","3 sets: Medball Acceleration Sprint x5x2 min","3 sets: Medball Push Press x3-5 throws","3 sets: Medball Granny Toss x5 throws"]},
     ]},
     {section:"FAKH Protocol (Tue/Thu/Sat) — ~20-30 min · mini band + dumbbells/kettlebells",items:[
@@ -820,22 +1415,31 @@ const fmtTime = (sec) => {
   return `${m}:${(s < 10 ? "0" : "") + s.toFixed(dec)}`;
 };
 
-const saveData = ({ checked, baselineMile }) => {
+const saveData = ({ checked, baselineMile, notes }) => {
   try { localStorage.setItem("training-checked", JSON.stringify(checked)); } catch {}
   try { localStorage.setItem("training-baseline-mile", baselineMile); } catch {}
-  fetch('/api/data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ checked, baselineMile }) }).catch(() => {});
+  try { localStorage.setItem("training-notes", JSON.stringify(notes || {})); } catch {}
+  fetch('/api/data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ checked, baselineMile, notes: notes || {} }) }).catch(() => {});
 };
 
 export default function App() {
   const [active, setActive] = useState("overview");
   const [popup, setPopup] = useState(null);
   const [checked, setChecked] = useState({});
+  const [garmin, setGarmin] = useState(null); // null | { displayName }
+  const [garminLogin, setGarminLogin] = useState(false);
+  const [garminCreds, setGarminCreds] = useState({ username: import.meta.env.VITE_GARMIN_EMAIL || "", password: import.meta.env.VITE_GARMIN_PASSWORD || "" });
+  const [garminError, setGarminError] = useState(null);
+  const [garminLoading, setGarminLoading] = useState(false);
+  const [garminMfaSession, setGarminMfaSession] = useState(null);
+  const [garminMfaCode, setGarminMfaCode] = useState("");
   const [openModules, setOpenModules] = useState({});
-  const [baselineMile, setBaselineMile] = useState(() => localStorage.getItem("training-baseline-mile") || "5:30");
+  const [baselineMile, setBaselineMile] = useState(() => localStorage.getItem("training-baseline-mile") || "5:12");
   const [pcHrs, setPcHrs] = useState("0");
   const [pcMin, setPcMin] = useState("3");
   const [pcSec, setPcSec] = useState("45");
   const [pcDist, setPcDist] = useState("1500m");
+  const [notes, setNotes] = useState({});
   const containerRef = useRef(null);
   const loaded = useRef(false);
 
@@ -843,7 +1447,19 @@ export default function App() {
     fetch('/api/data')
       .then(r => r.ok ? r.json() : Promise.reject())
       .then(data => {
+        // Check Garmin Connect status in parallel
+        fetch('/api/garmin/status').then(r => r.json()).then(s => { if (s.connected) setGarmin({ displayName: s.displayName }); }).catch(() => {});
         if (data.baselineMile) setBaselineMile(data.baselineMile);
+        // Load notes from server if present, otherwise fall back to localStorage
+        // (handles case where server data predates the notes feature)
+        if (data.notes && Object.keys(data.notes).length > 0) {
+          setNotes(data.notes);
+        } else {
+          try {
+            const raw = localStorage.getItem("training-notes");
+            if (raw) { const local = JSON.parse(raw); if (Object.keys(local).length > 0) setNotes(local); }
+          } catch {}
+        }
         if (data.checked && Object.keys(data.checked).length > 0) {
           setChecked(data.checked);
         } else {
@@ -852,8 +1468,9 @@ export default function App() {
             const raw = localStorage.getItem("training-checked");
             if (raw) {
               const local = JSON.parse(raw);
+              const localNotes = (() => { try { return JSON.parse(localStorage.getItem("training-notes") || "{}"); } catch { return {}; } })();
               setChecked(local);
-              saveData({ checked: local, baselineMile: data.baselineMile || localStorage.getItem("training-baseline-mile") || "5:30" });
+              saveData({ checked: local, baselineMile: data.baselineMile || localStorage.getItem("training-baseline-mile") || "5:12", notes: localNotes });
             }
           } catch {}
         }
@@ -861,13 +1478,14 @@ export default function App() {
       .catch(() => {
         // server not running — fall back to localStorage
         try { const raw = localStorage.getItem("training-checked"); if (raw) setChecked(JSON.parse(raw)); } catch {}
+        try { const raw = localStorage.getItem("training-notes"); if (raw) setNotes(JSON.parse(raw)); } catch {}
       })
       .finally(() => { loaded.current = true; });
   }, []);
 
   useEffect(() => {
     if (!loaded.current) return;
-    saveData({ checked, baselineMile });
+    saveData({ checked, baselineMile, notes });
   }, [baselineMile]);
 
   const b4 = (() => {
@@ -884,13 +1502,17 @@ export default function App() {
     const raw = getWorkoutDef(t);
     if (!raw) return null;
     if (!raw.def) return raw;
+    const pDist = (min) => `~${(min / (pp(6*step+11)*4/60)).toFixed(2)} mi`;
     const fixDef = (def) => def.map(s =>
       s.replace(/~7:30\/mi/g, pMile(5*step))
        .replace(/~6:18\/mi/g, pMile(2*step))
-       .replace(/~8:40\+\/mi/g, `${pp(6*step+11)}+/mi`)
+       .replace(/~8:40\+\/mi/g, pMile(6*step+11).replace('/mi', '+/mi'))
        .replace(/\[3k~100m\]/g, `~${Math.round(pp(2*step)/4)} sec`)
        .replace(/\[1500~100m\]/g, `~${Math.round(pp(0)/4)} sec`)
        .replace(/\[800~100m\]/g, `~${Math.round(pp(-step)/4)} sec`)
+       .replace(/\[wu20min\]/g, pDist(20))
+       .replace(/\[wu25min\]/g, pDist(25))
+       .replace(/\[cd15min\]/g, pDist(15))
     );
     let def = raw.def;
     if (/200.*3k|3k.*200/i.test(t))
@@ -901,14 +1523,20 @@ export default function App() {
   }, [b4]);
 
   const liveModules = useMemo(() => {
-    const fixDef = (def) => def.map(s => s.replace(/~7:30\/mi/g, pMile(5*step)));
+    const pDist = (min) => `~${(min / (pp(6*step+11)*4/60)).toFixed(2)} mi`;
+    const fixDef = (def) => def.map(s =>
+      s.replace(/~7:30\/mi/g, pMile(5*step))
+       .replace(/\[wu20min\]/g, pDist(20))
+       .replace(/\[wu25min\]/g, pDist(25))
+       .replace(/\[cd15min\]/g, pDist(15))
+    );
     return modules.map(m => m.def ? {...m, def: fixDef(m.def)} : m);
   }, [b4]);
 
   const toggleCheck = (key) => {
     setChecked(prev => {
       const next = {...prev, [key]: !prev[key]};
-      saveData({ checked: next, baselineMile });
+      saveData({ checked: next, baselineMile, notes });
       return next;
     });
   };
@@ -917,7 +1545,15 @@ export default function App() {
     setChecked(prev => {
       const next = {...prev};
       keys.forEach(k => { next[k] = value; });
-      saveData({ checked: next, baselineMile });
+      saveData({ checked: next, baselineMile, notes });
+      return next;
+    });
+  };
+
+  const handleNoteChange = (key, value) => {
+    setNotes(prev => {
+      const next = {...prev, [key]: value};
+      saveData({ checked, baselineMile, notes: next });
       return next;
     });
   };
@@ -938,15 +1574,21 @@ export default function App() {
   const prevPhase = phaseIdx > 0 ? overviewPhases.find(p=>p.id===phaseOrder[phaseIdx-1]) : null;
   const nextPhase = phaseIdx < phaseOrder.length-1 ? overviewPhases.find(p=>p.id===phaseOrder[phaseIdx+1]) : null;
 
-  const PhaseHeader = ({title, subtitle, onBack}) => (<>
-    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14,flexWrap:"wrap",gap:6}}>
-      <div onClick={onBack} className="nav-link" style={{cursor:"pointer",display:"inline-flex",alignItems:"center",fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"4px 10px",fontWeight:600}}>← Overview</div>
+  const navLinkStyle = {cursor:"pointer",display:"inline-flex",alignItems:"center",fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"4px 10px",fontWeight:600};
+
+  const PhaseNav = ({onBack, mt=0}) => (
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:6,marginTop:mt}}>
+      <div onClick={onBack} className="nav-link" style={navLinkStyle}>← Overview</div>
       <div style={{display:"flex",gap:6}}>
-        {prevPhase && <div onClick={()=>navigate(prevPhase.id)} className="nav-link" style={{cursor:"pointer",display:"inline-flex",alignItems:"center",fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"4px 10px",fontWeight:600}}>← {prevPhase.label}</div>}
-        {nextPhase && <div onClick={()=>navigate(nextPhase.id)} className="nav-link" style={{cursor:"pointer",display:"inline-flex",alignItems:"center",fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"4px 10px",fontWeight:600}}>{nextPhase.label} →</div>}
+        {prevPhase && <div onClick={()=>navigate(prevPhase.id)} className="nav-link" style={navLinkStyle}>← {prevPhase.label}</div>}
+        {nextPhase && <div onClick={()=>navigate(nextPhase.id)} className="nav-link" style={navLinkStyle}>{nextPhase.label} →</div>}
       </div>
     </div>
-    <div style={{fontWeight:600,fontSize:16,marginBottom:4}}>{title}</div>
+  );
+
+  const PhaseHeader = ({title, subtitle, onBack}) => (<>
+    <PhaseNav onBack={onBack} mt={0}/>
+    <div style={{marginTop:14,fontWeight:600,fontSize:16,marginBottom:4}}>{title}</div>
     <div style={{color:"#888",fontSize:12,marginBottom:16}}>{subtitle}</div>
     <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:12}}>
       {legend.map(([l,bg,fg])=>(
@@ -998,15 +1640,140 @@ export default function App() {
     });
   };
 
+  const refPages = [
+    {id:"principles", label:"Training Principles"},
+    {id:"reference",  label:"Definitions"},
+    {id:"pace-calc",  label:"Pace Calculator"},
+  ];
+
   return (
-    <div ref={containerRef} style={{fontFamily:"sans-serif",fontSize:13,position:"relative"}} onClick={()=>setPopup(null)}>
+    <div style={{fontFamily:"sans-serif",fontSize:13,display:"flex",height:"100vh",overflow:"hidden"}} onClick={()=>setPopup(null)}>
       <style>{`
         .clickable:hover { filter: brightness(0.94); }
         .clickable-lift:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.12); filter: brightness(0.97); transform: translateY(-1px); transition: all 0.1s; }
         .nav-link:hover { background: #E4DFFE !important; }
         .block-header:hover { background: #f0f0f0 !important; }
         .pill-btn:hover { filter: brightness(0.93); }
+        .sidebar-link:hover { background: #F0EFFE !important; color: #7F77DD !important; }
       `}</style>
+
+      <div style={{width:156,flexShrink:0,borderRight:"1px solid #eee",padding:"20px 10px 16px",background:"#fafafa",display:"flex",flexDirection:"column",gap:2}}>
+        <div style={{fontWeight:600,fontSize:10,color:"#bbb",marginBottom:8,textTransform:"uppercase",letterSpacing:"0.07em",paddingLeft:8}}>Reference</div>
+        {refPages.map(({id,label}) => (
+          <div key={id} onClick={e=>{e.stopPropagation();navigate(id);}}
+            className="sidebar-link"
+            style={{padding:"7px 8px",borderRadius:6,cursor:"pointer",fontSize:12,
+              fontWeight:active===id?600:400,
+              background:active===id?"#F0EFFE":"transparent",
+              color:active===id?"#7F77DD":"#555",
+              border:active===id?"1px solid #C4BFEE":"1px solid transparent"}}>
+            {label}
+          </div>
+        ))}
+      </div>
+
+      <div ref={containerRef} style={{flex:1,position:"relative",overflowY:"auto",padding:16}}>
+
+      {upcomingRaces.length > 0 && (
+        <div style={{marginBottom:12,background:"#1a1a1a",color:"#fff",borderRadius:8,padding:"9px 14px",display:"flex",alignItems:"center",gap:10,fontSize:12}}>
+          <span style={{fontSize:16}}>🏁</span>
+          <div style={{flex:1}}>
+            <span style={{fontWeight:700}}>{upcomingRaces[0].name}</span>
+            <span style={{color:"#aaa",marginLeft:8}}>
+              {upcomingRaces[0].daysUntil === 0 ? "Today!" : upcomingRaces[0].daysUntil === 1 ? "Tomorrow" : `In ${upcomingRaces[0].daysUntil} days`}
+              {" · "}{upcomingRaces[0].date.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}
+            </span>
+          </div>
+          {upcomingRaces[0].daysUntil <= 3 && <span style={{background:"#c0392b",color:"#fff",borderRadius:4,padding:"2px 7px",fontSize:10,fontWeight:700}}>SOON</span>}
+        </div>
+      )}
+
+      {/* Garmin Connect panel */}
+      <div style={{position:"fixed",bottom:16,left:16,zIndex:2000}}>
+        {garminLogin ? (
+          <div onClick={e=>e.stopPropagation()}
+            style={{background:"#fff",border:"1px solid #ddd",borderRadius:10,padding:"12px 14px",
+              boxShadow:"0 4px 20px rgba(0,0,0,0.15)",width:230}}>
+            {garminMfaSession ? (<>
+              <div style={{fontWeight:600,fontSize:12,marginBottom:4,color:"#222"}}>Two-Factor Code</div>
+              <div style={{fontSize:10,color:"#666",marginBottom:8}}>Check your email or authenticator app</div>
+              <input placeholder="6-digit code" type="text" inputMode="numeric" maxLength={6}
+                value={garminMfaCode} autoFocus
+                onChange={e=>setGarminMfaCode(e.target.value.trim())}
+                onKeyDown={e=>{if(e.key==="Enter") document.getElementById("gc-mfa-btn").click();}}
+                style={{width:"100%",boxSizing:"border-box",padding:"4px 6px",fontSize:11,border:"1px solid #ddd",borderRadius:4,marginBottom:6}}/>
+              {garminError && <div style={{fontSize:10,color:"#c0392b",marginBottom:6}}>{garminError}</div>}
+              <div style={{display:"flex",gap:6}}>
+                <button id="gc-mfa-btn" disabled={garminLoading}
+                  onClick={async()=>{
+                    setGarminLoading(true); setGarminError(null);
+                    try {
+                      const r = await fetch("/api/garmin/mfa",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sessionId:garminMfaSession,mfaCode:garminMfaCode})});
+                      const d = await r.json();
+                      if(d.ok){setGarmin({displayName:d.displayName});setGarminLogin(false);setGarminMfaSession(null);setGarminMfaCode("");setGarminCreds({username:"",password:""});}
+                      else setGarminError(d.error||"Invalid code");
+                    } catch{setGarminError("Server error");}
+                    setGarminLoading(false);
+                  }}
+                  style={{flex:1,padding:"4px 0",fontSize:11,background:"#1565C0",color:"#fff",border:"none",borderRadius:4,cursor:"pointer",fontWeight:600}}>
+                  {garminLoading?"…":"Verify"}
+                </button>
+                <button onClick={()=>{setGarminLogin(false);setGarminMfaSession(null);setGarminMfaCode("");setGarminError(null);}}
+                  style={{padding:"4px 8px",fontSize:11,background:"#f5f5f5",border:"1px solid #ddd",borderRadius:4,cursor:"pointer"}}>
+                  Cancel
+                </button>
+              </div>
+            </>) : (<>
+              <div style={{fontWeight:600,fontSize:12,marginBottom:8,color:"#222"}}>Connect to Garmin</div>
+              <input placeholder="Email" type="email" value={garminCreds.username}
+                onChange={e=>setGarminCreds(p=>({...p,username:e.target.value}))}
+                style={{width:"100%",boxSizing:"border-box",padding:"4px 6px",fontSize:11,border:"1px solid #ddd",borderRadius:4,marginBottom:6}}/>
+              <input placeholder="Password" type="password" value={garminCreds.password}
+                onChange={e=>setGarminCreds(p=>({...p,password:e.target.value}))}
+                onKeyDown={e=>{if(e.key==="Enter") document.getElementById("gc-login-btn").click();}}
+                style={{width:"100%",boxSizing:"border-box",padding:"4px 6px",fontSize:11,border:"1px solid #ddd",borderRadius:4,marginBottom:6}}/>
+              {garminError && <div style={{fontSize:10,color:"#c0392b",marginBottom:6}}>{garminError}</div>}
+              <div style={{display:"flex",gap:6}}>
+                <button id="gc-login-btn" disabled={garminLoading}
+                  onClick={async()=>{
+                    setGarminLoading(true); setGarminError(null);
+                    try {
+                      const r = await fetch("/api/garmin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(garminCreds)});
+                      const d = await r.json();
+                      if(d.ok){setGarmin({displayName:d.displayName});setGarminLogin(false);setGarminCreds({username:"",password:""});}
+                      else if(d.mfaRequired){setGarminMfaSession(d.sessionId);}
+                      else setGarminError(d.error||"Login failed");
+                    } catch{setGarminError("Server not running — use npm run dev:full");}
+                    setGarminLoading(false);
+                  }}
+                  style={{flex:1,padding:"4px 0",fontSize:11,background:"#1565C0",color:"#fff",border:"none",borderRadius:4,cursor:"pointer",fontWeight:600}}>
+                  {garminLoading?"…":"Connect"}
+                </button>
+                <button onClick={()=>{setGarminLogin(false);setGarminError(null);}}
+                  style={{padding:"4px 8px",fontSize:11,background:"#f5f5f5",border:"1px solid #ddd",borderRadius:4,cursor:"pointer"}}>
+                  Cancel
+                </button>
+              </div>
+            </>)}
+          </div>
+        ) : garmin ? (
+          <div style={{display:"flex",alignItems:"center",gap:6,background:"#fff",border:"1px solid #ddd",
+            borderRadius:8,padding:"5px 10px",boxShadow:"0 2px 8px rgba(0,0,0,0.10)",fontSize:11}}>
+            <span style={{color:"#1565C0",fontWeight:600}}>● Garmin</span>
+            <span style={{color:"#555"}}>{garmin.displayName}</span>
+            <span onClick={async()=>{await fetch("/api/garmin/logout",{method:"POST"}).catch(()=>{});setGarmin(null);}}
+              style={{cursor:"pointer",color:"#aaa",marginLeft:2,fontSize:12}} title="Disconnect">×</span>
+          </div>
+        ) : (
+          <button onClick={()=>{setGarminLogin(true);setGarminError(null);}}
+            style={{padding:"5px 12px",fontSize:11,background:"#fff",border:"1px solid #C0CCDC",
+              borderRadius:8,cursor:"pointer",color:"#1565C0",fontWeight:600,
+              boxShadow:"0 2px 8px rgba(0,0,0,0.08)"}}>
+            Connect Garmin
+          </button>
+        )}
+      </div>
+
       {popup && (
         <div onClick={e=>e.stopPropagation()} style={{position:"absolute",top:popup.top,left:popup.left,
           background:popup.bg,border:`1.5px solid ${popup.color}`,borderRadius:10,
@@ -1041,8 +1808,6 @@ export default function App() {
         </div>
       )}
 
-      <div style={{padding:16}}>
-
         {active==="overview" && (()=>{
           const monthLines = (months) => {
             if (months <= 1) return {};
@@ -1054,8 +1819,8 @@ export default function App() {
             return {backgroundImage:`linear-gradient(to right,${stops.join(",")})`};
           };
           return (<>
-          <div style={{fontWeight:600,fontSize:16,marginBottom:4}}>Rubio 1500m — full year</div>
-          <div style={{color:"#888",fontSize:12,marginBottom:16}}>March 2026 – July 2027 · 5:30 mile baseline · Rubio pace ladder</div>
+          <div style={{fontWeight:600,fontSize:16,marginBottom:4}}>Training Plan</div>
+          <div style={{color:"#888",fontSize:12,marginBottom:16}}>March 2026 – July 2027 · 5:12 mile baseline</div>
 
           <div style={{fontWeight:600,fontSize:13,marginBottom:12}}>Phases</div>
           <div style={{display:"grid",gridTemplateColumns:"repeat(12,1fr)",gap:2,marginBottom:16}}>
@@ -1188,12 +1953,6 @@ export default function App() {
                 </div>
               </div>
             ))}
-          </div>
-
-          <div style={{marginTop:16,display:"flex",gap:8,flexWrap:"wrap"}}>
-            <span onClick={()=>setActive("principles")} className="nav-link" style={{fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"5px 12px",fontWeight:600,cursor:"pointer",display:"inline-block"}}>Training Principles →</span>
-            <span onClick={()=>setActive("reference")} className="nav-link" style={{fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"5px 12px",fontWeight:600,cursor:"pointer",display:"inline-block"}}>Training definitions →</span>
-            <span onClick={()=>setActive("pace-calc")} className="nav-link" style={{fontSize:12,color:"#7F77DD",background:"#F0EFFE",border:"1px solid #C4BFEE",borderRadius:6,padding:"5px 12px",fontWeight:600,cursor:"pointer",display:"inline-block"}}>Pace Calculator →</span>
           </div>
 
         </>);})()}
@@ -1372,25 +2131,28 @@ export default function App() {
         </>)}
 
         {active==="p0" && (<>
-          <PhaseHeader title="Phase 0 — Spring transition" subtitle="March – June 2026 · 16 weeks · Build to 65-75+ mi/week · 5:30 mile baseline" onBack={goBack}/>
-          <WeekTable blocks={phase1blocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} onBulkToggle={toggleWeekCheck} weekOffset={0} b4={b4}/>
+          <PhaseHeader title="Phase 0 — Spring transition" subtitle="March – June 2026 · 16 weeks · Build to 65-75+ mi/week · 5:12 mile baseline" onBack={goBack}/>
+          <WeekTable blocks={phase1blocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} onBulkToggle={toggleWeekCheck} notes={notes} onNoteChange={handleNoteChange} garminConnected={!!garmin} weekOffset={0} b4={b4}/>
+          <PhaseNav onBack={goBack} mt={16}/>
         </>)}
 
         {active==="p1a" && (<>
           <PhaseHeader title="Phase 1a — Active recovery" subtitle="July 2026 · 4 weeks · Mandatory reset before XC build" onBack={goBack}/>
-          <WeekTable blocks={phase2ablocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} onBulkToggle={toggleWeekCheck} weekOffset={16} b4={b4}/>
-          <div style={{fontWeight:600,fontSize:14,marginBottom:12,marginTop:8}}>Notes</div>
+          <WeekTable blocks={phase2ablocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} onBulkToggle={toggleWeekCheck} notes={notes} onNoteChange={handleNoteChange} garminConnected={!!garmin} weekOffset={16} b4={b4}/>
+          <div style={{fontWeight:600,fontSize:14,marginBottom:12,marginTop:24}}>Notes</div>
           <div style={{fontSize:11,color:"#555",lineHeight:1.8,paddingLeft:4}}>
             <div style={{marginBottom:8}}><strong>Week 1:</strong> Completely off. No running. Rest, recover mentally, and tend to any niggles aggressively.</div>
             <div style={{marginBottom:8}}><strong>Week 2:</strong> Run every other day only. Length and pace entirely up to you. Keep it social and easy. No structure.</div>
             <div style={{marginBottom:8}}><strong>Week 3:</strong> Resume daily easy running. Light fartleks optional if the mood hits. Nothing forced.</div>
             <div><strong>Week 4:</strong> Resume full summer/fall weekly schedule. Experienced athletes should reach 90-100% mileage within 2-4 weeks of this point.</div>
           </div>
+          <PhaseNav onBack={goBack} mt={16}/>
         </>)}
 
         {active==="p1b" && (<>
           <PhaseHeader title="Phase 1b — XC aerobic endurance" subtitle="August – October 2026 · 8 weeks · Build to 75 mi/week" onBack={goBack}/>
-          <WeekTable blocks={phase1bblocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} onBulkToggle={toggleWeekCheck} weekOffset={20} b4={b4}/>
+          <WeekTable blocks={phase1bblocks} activeId={popup?.cellId} onClickCell={handleCellClick} checked={checked} onToggle={toggleCheck} onBulkToggle={toggleWeekCheck} notes={notes} onNoteChange={handleNoteChange} garminConnected={!!garmin} weekOffset={20} b4={b4}/>
+          <PhaseNav onBack={goBack} mt={16}/>
         </>)}
 
         {active==="pace-calc" && (() => {

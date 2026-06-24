@@ -3,3 +3,4 @@ dist/
 training-data.json
 *:Zone.Identifier
 *.pdf
+.env

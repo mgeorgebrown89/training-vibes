@@ -4,14 +4,18 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "dev:full": "concurrently \"node server.js\" \"vite\"",
+    "dev": "vite --host",
+    "dev:full": "concurrently \"node server.js\" \"vite --host\"",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@garmin/fitsdk": "^21.202.0",
+    "axios-cookiejar-support": "^7.0.0",
+    "garmin-connect": "^1.6.2",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "tough-cookie": "^6.0.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",

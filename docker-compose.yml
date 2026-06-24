@@ -1,6 +1,26 @@
 services:
-  training-plan:
-    build: .
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
     ports:
-      - "3000:80"
+      - "3001:3001"
+    volumes:
+      - ./server.js:/app/server.js
+      - ./training-data.json:/app/training-data.json
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - API_URL=http://backend:3001
+    depends_on:
+      - backend
     restart: unless-stopped
